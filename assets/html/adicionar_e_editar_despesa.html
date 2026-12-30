@@ -1,0 +1,547 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adicionar e Editar Despesa — Caderno Mensal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#7B4400',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#9A5B13',
+        'light-on-primary-container': '#FFE7D5',
+        'light-secondary': '#1960A3',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D3E4FF',
+        'light-on-secondary-container': '#00315C',
+        'light-tertiary': '#005878',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C3E7FF',
+        'light-on-tertiary-container': '#003549',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF9F3',
+        'light-on-background': '#1B1C19',
+        'light-surface': '#FBF9F3',
+        'light-surface-dim': '#DCDAD4',
+        'light-surface-bright': '#FBF9F3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3EE',
+        'light-surface-container': '#F0EEE8',
+        'light-surface-container-high': '#EAE8E2',
+        'light-surface-container-highest': '#E4E2DD',
+        'light-on-surface': '#1B1C19',
+        'light-surface-variant': '#F4DFCE',
+        'light-on-surface-variant': '#524438',
+        'light-outline': '#857466',
+        'light-outline-variant': '#D7C3B3',
+        'light-inverse-surface': '#30312D',
+        'light-inverse-on-surface': '#F2F1EB',
+        'light-inverse-primary': '#FFB875',
+        'dark-primary': '#FFB875',
+        'dark-on-primary': '#4B2800',
+        'dark-primary-container': '#9A5B13',
+        'dark-on-primary-container': '#FFE7D5',
+        'dark-secondary': '#A2C9FF',
+        'dark-on-secondary': '#00315C',
+        'dark-secondary-container': '#015699',
+        'dark-on-secondary-container': '#D3E4FF',
+        'dark-tertiary': '#80D0FC',
+        'dark-on-tertiary': '#003549',
+        'dark-tertiary-container': '#004C69',
+        'dark-on-tertiary-container': '#C3E7FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131410',
+        'dark-on-background': '#E4E2DD',
+        'dark-surface': '#131410',
+        'dark-surface-dim': '#131410',
+        'dark-surface-bright': '#393936',
+        'dark-surface-container-lowest': '#0E0F0B',
+        'dark-surface-container-low': '#1B1C19',
+        'dark-surface-container': '#1F201C',
+        'dark-surface-container-high': '#2A2A27',
+        'dark-surface-container-highest': '#353531',
+        'dark-on-surface': '#E4E2DD',
+        'dark-surface-variant': '#524438',
+        'dark-on-surface-variant': '#D7C3B3',
+        'dark-outline': '#A08D7F',
+        'dark-outline-variant': '#524438',
+        'dark-inverse-surface': '#E4E2DD',
+        'dark-inverse-on-surface': '#30312D',
+        'dark-inverse-primary': '#8C5005',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'row-pad': '10px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col bg-light-surface pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Task Flow Header -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../resumo-mensal/ResumoMensal.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Voltar para Resumo Mensal" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant shrink-0 transition-colors duration-state-change hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 id="page-title" class="font-headline text-headline-md text-light-on-surface truncate">Editar despesa</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant truncate">Valores mensais e recorrência</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher: Editar vs Nova -->
+      <div class="flex items-center gap-gutter-xs shrink-0">
+        <button id="mode-edit" type="button" class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm border transition-colors duration-state-change">
+          Editar
+        </button>
+        <button id="mode-new" type="button" class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm border transition-colors duration-state-change">
+          Nova
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Form -->
+    <main class="flex flex-col gap-gutter-lg px-page-margin pt-gutter-lg">
+
+      <!-- Feedback Banner (hidden by default) -->
+      <div id="feedback-banner" hidden class="p-gutter-md rounded-lg bg-success-container text-on-success-container border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+          <span id="feedback-text" class="font-label text-label-lg" data-design-text-token="label-lg">Alterações salvas com sucesso</span>
+        </div>
+      </div>
+
+      <!-- Quick Selector when in Edit Mode -->
+      <section id="existing-picker-section" class="flex flex-col gap-gutter-xs">
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Selecionar registro existente</span>
+          <select id="existing-select" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <!-- Populated by JS -->
+          </select>
+        </label>
+      </section>
+
+      <form id="expense-editor-form" class="flex flex-col gap-gutter-lg">
+
+        <!-- Card 1: Dados Principais -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Identificação e tipo</h2>
+          </header>
+
+          <!-- Nome da despesa -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Nome da despesa</span>
+            <input id="input-name" type="text" required placeholder="Ex: Condomínio, Cartão Nubank" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+
+          <!-- Tipo: Fixa vs Variável -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface">Tipo de valor ao longo do ano</span>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" id="btn-type-fixed" class="p-gutter-md rounded border text-left flex flex-col gap-gutter-xs transition-colors duration-state-change">
+                <span class="font-label text-label-lg">Fixa</span>
+                <span class="font-body text-body-sm opacity-90">Valor igual todos os meses</span>
+              </button>
+              <button type="button" id="btn-type-variable" class="p-gutter-md rounded border text-left flex flex-col gap-gutter-xs transition-colors duration-state-change">
+                <span class="font-label text-label-lg">Variável</span>
+                <span class="font-body text-body-sm opacity-90">Valores alternados por mês</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2A: Valor Fixo (shown when type === 'fixed') -->
+        <article id="fixed-value-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Valor recorrente mensal</h2>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Jan–Dez</span>
+          </header>
+
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Valor fixo mensal (R$)</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-gutter-md font-mono text-mono-sm text-light-on-surface-variant">R$</span>
+              <input id="input-fixed-amount" type="text" inputmode="decimal" placeholder="0,00" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant pl-10 pr-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Este valor será replicado automaticamente para todos os 12 meses do ano.</span>
+          </label>
+        </article>
+
+        <!-- Card 2B: Valores Alternados por Mês (shown when type === 'variable') -->
+        <article id="variable-values-card" hidden data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Valores e status por mês</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Informe o valor e se já está Pago ou Pendente</p>
+            </div>
+          </header>
+
+          <div id="monthly-rows" class="flex flex-col gap-gutter-sm">
+            <!-- Populated by JS -->
+          </div>
+        </article>
+
+        <!-- Card 3: Status por Mês (for Fixed expenses too, quick status per month) -->
+        <article id="fixed-status-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Situação de pagamento no ano</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Toque em um mês para alternar entre Pago e Pendente</p>
+          </header>
+          <div id="fixed-status-grid" class="grid grid-cols-3 gap-gutter-xs">
+            <!-- Populated by JS -->
+          </div>
+        </article>
+
+      </form>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-light-surface border-t border-light-outline-variant px-page-margin py-gutter-md flex items-center gap-gutter-sm z-20">
+      <button id="btn-delete" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-md rounded bg-light-error-container text-light-on-error-container font-label text-label-lg transition-colors duration-state-change hover:bg-light-error hover:text-light-on-error">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+        <span data-design-text-token="label-lg">Apagar</span>
+      </button>
+
+      <button id="btn-save" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" form="expense-editor-form" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+        <span id="btn-save-label" data-design-text-token="label-lg">Salvar alterações</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const MONTHS = [
+        { id: 'jan', short: 'Jan', full: 'Janeiro' },
+        { id: 'fev', short: 'Fev', full: 'Fevereiro' },
+        { id: 'mar', short: 'Mar', full: 'Março' },
+        { id: 'abr', short: 'Abr', full: 'Abril' },
+        { id: 'mai', short: 'Mai', full: 'Maio' },
+        { id: 'jun', short: 'Jun', full: 'Junho' },
+        { id: 'jul', short: 'Jul', full: 'Julho' },
+        { id: 'ago', short: 'Ago', full: 'Agosto' },
+        { id: 'set', short: 'Set', full: 'Setembro' },
+        { id: 'out', short: 'Out', full: 'Outubro' },
+        { id: 'nov', short: 'Nov', full: 'Novembro' },
+        { id: 'dez', short: 'Dez', full: 'Dezembro' }
+      ];
+
+      const PRESET_EXPENSES = [
+        {
+          id: 'exp-3', name: 'Cartão Nubank', type: 'variable',
+          values: { jan: 2941.96, fev: 1086.86, mar: 0, abr: 0, mai: 0, jun: 0, jul: 0, ago: 0, set: 0, out: 0, nov: 0, dez: 0 },
+          paid: { jan: true, fev: false }
+        },
+        {
+          id: 'exp-12', name: 'Financiamento do Carro', type: 'variable',
+          values: { jan: 1070.84, fev: 1106.29, mar: 1106.29, abr: 1106.29, mai: 1106.29, jun: 1106.29, jul: 1106.29, ago: 1106.29, set: 1106.29, out: 1106.29, nov: 1106.29, dez: 1106.29 },
+          paid: { jan: true, fev: false }
+        },
+        {
+          id: 'exp-2', name: 'Luz', type: 'fixed',
+          values: { jan: 250.00, fev: 250.00, mar: 250.00, abr: 250.00, mai: 250.00, jun: 250.00, jul: 250.00, ago: 250.00, set: 250.00, out: 250.00, nov: 250.00, dez: 250.00 },
+          paid: { jan: true, fev: true }
+        },
+        {
+          id: 'exp-8', name: 'Aluguel', type: 'fixed',
+          values: { jan: 390.00, fev: 390.00, mar: 390.00, abr: 390.00, mai: 390.00, jun: 390.00, jul: 390.00, ago: 390.00, set: 390.00, out: 390.00, nov: 390.00, dez: 390.00 },
+          paid: { jan: true, fev: true }
+        },
+        {
+          id: 'exp-10', name: 'Escola', type: 'variable',
+          values: { jan: 0, fev: 500.00, mar: 500.00, abr: 500.00, mai: 500.00, jun: 500.00, jul: 500.00, ago: 500.00, set: 500.00, out: 500.00, nov: 500.00, dez: 500.00 },
+          paid: { jan: false, fev: false }
+        }
+      ];
+
+      const state = {
+        mode: 'edit', // 'edit' | 'new'
+        selectedId: 'exp-3',
+        name: 'Cartão Nubank',
+        type: 'variable',
+        fixedAmount: 0,
+        values: Object.assign({}, PRESET_EXPENSES[0].values),
+        paid: Object.assign({}, PRESET_EXPENSES[0].paid)
+      };
+
+      function formatInputBRL(val) {
+        return (val || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function parseBRL(str) {
+        if (!str) return 0;
+        const cleaned = String(str).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
+        const num = parseFloat(cleaned);
+        return isNaN(num) ? 0 : Math.max(0, num);
+      }
+
+      function loadPreset(id) {
+        const found = PRESET_EXPENSES.find(e => e.id === id);
+        if (!found) return;
+        state.selectedId = found.id;
+        state.name = found.name;
+        state.type = found.type;
+        state.fixedAmount = found.values.jan || 0;
+        state.values = Object.assign({}, found.values);
+        state.paid = Object.assign({}, found.paid);
+        render();
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        document.getElementById('feedback-banner').hidden = true;
+        if (mode === 'new') {
+          state.name = '';
+          state.type = 'fixed';
+          state.fixedAmount = 0;
+          state.values = {};
+          state.paid = {};
+          MONTHS.forEach(m => { state.values[m.id] = 0; state.paid[m.id] = false; });
+        } else {
+          loadPreset(state.selectedId || PRESET_EXPENSES[0].id);
+          return;
+        }
+        render();
+      }
+
+      function renderModeHeader() {
+        const isEdit = state.mode === 'edit';
+        document.getElementById('page-title').textContent = isEdit ? 'Editar despesa' : 'Nova despesa';
+        document.getElementById('existing-picker-section').hidden = !isEdit;
+        document.getElementById('btn-delete').hidden = !isEdit;
+        document.getElementById('btn-save-label').textContent = isEdit ? 'Salvar alterações' : 'Adicionar despesa';
+
+        const activePill = 'px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm border bg-light-primary text-light-on-primary border-light-primary';
+        const idlePill = 'px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm border bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant';
+        document.getElementById('mode-edit').className = isEdit ? activePill : idlePill;
+        document.getElementById('mode-new').className = !isEdit ? activePill : idlePill;
+
+        const sel = document.getElementById('existing-select');
+        sel.innerHTML = PRESET_EXPENSES.map(e =>
+          `<option value="${e.id}" ${e.id === state.selectedId ? 'selected' : ''}>${e.name} (${e.type === 'fixed' ? 'Fixa' : 'Variável'})</option>`
+        ).join('');
+      }
+
+      function renderTypeSelector() {
+        const isFixed = state.type === 'fixed';
+        const activeBtn = 'p-gutter-md rounded border text-left flex flex-col gap-gutter-xs bg-light-primary text-light-on-primary border-light-primary';
+        const idleBtn = 'p-gutter-md rounded border text-left flex flex-col gap-gutter-xs bg-light-surface-container-low text-light-on-surface border-light-outline-variant';
+
+        document.getElementById('btn-type-fixed').className = isFixed ? activeBtn : idleBtn;
+        document.getElementById('btn-type-variable').className = !isFixed ? activeBtn : idleBtn;
+
+        document.getElementById('fixed-value-card').hidden = !isFixed;
+        document.getElementById('fixed-status-card').hidden = !isFixed;
+        document.getElementById('variable-values-card').hidden = isFixed;
+      }
+
+      function renderMonthlyRows() {
+        const container = document.getElementById('monthly-rows');
+        container.innerHTML = MONTHS.map(m => {
+          const val = state.values[m.id] || 0;
+          const isPaid = !!state.paid[m.id];
+          const pillCls = isPaid
+            ? 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0'
+            : 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0';
+          return `
+            <div class="flex items-center gap-gutter-sm p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+              <span class="w-10 font-label text-label-lg text-light-on-surface shrink-0">${m.short}</span>
+              <div class="relative flex-1 flex items-center">
+                <span aria-hidden="true" class="absolute left-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">R$</span>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  data-month-val="${m.id}"
+                  value="${formatInputBRL(val)}"
+                  aria-label="Valor em ${m.full}"
+                  class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant pl-9 pr-gutter-sm py-gutter-xs font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                >
+              </div>
+              <button type="button" data-month-paid="${m.id}" class="${pillCls}">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">${isPaid ? 'check_circle' : 'schedule'}</span>
+                <span>${isPaid ? 'Pago' : 'Pendente'}</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('input[data-month-val]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const mId = inp.getAttribute('data-month-val');
+            state.values[mId] = parseBRL(inp.value);
+            inp.value = formatInputBRL(state.values[mId]);
+          });
+        });
+
+        container.querySelectorAll('button[data-month-paid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mId = btn.getAttribute('data-month-paid');
+            state.paid[mId] = !state.paid[mId];
+            renderMonthlyRows();
+          });
+        });
+      }
+
+      function renderFixedStatusGrid() {
+        const container = document.getElementById('fixed-status-grid');
+        container.innerHTML = MONTHS.map(m => {
+          const isPaid = !!state.paid[m.id];
+          const cls = isPaid
+            ? 'flex items-center justify-between px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-success-container text-on-success-container font-label text-label-sm'
+            : 'flex items-center justify-between px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-warning-container text-on-warning-container font-label text-label-sm';
+          return `
+            <button type="button" data-fixed-paid="${m.id}" class="${cls}">
+              <span>${m.short}</span>
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">${isPaid ? 'check_circle' : 'schedule'}</span>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button[data-fixed-paid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mId = btn.getAttribute('data-fixed-paid');
+            state.paid[mId] = !state.paid[mId];
+            renderFixedStatusGrid();
+          });
+        });
+      }
+
+      function render() {
+        renderModeHeader();
+        document.getElementById('input-name').value = state.name;
+        document.getElementById('input-fixed-amount').value = formatInputBRL(state.fixedAmount);
+        renderTypeSelector();
+        renderMonthlyRows();
+        renderFixedStatusGrid();
+      }
+
+      function showFeedback(msg) {
+        const banner = document.getElementById('feedback-banner');
+        document.getElementById('feedback-text').textContent = msg;
+        banner.hidden = false;
+      }
+
+      document.getElementById('mode-edit').addEventListener('click', () => setMode('edit'));
+      document.getElementById('mode-new').addEventListener('click', () => setMode('new'));
+      document.getElementById('existing-select').addEventListener('change', (e) => loadPreset(e.target.value));
+      document.getElementById('btn-type-fixed').addEventListener('click', () => { state.type = 'fixed'; renderTypeSelector(); });
+      document.getElementById('btn-type-variable').addEventListener('click', () => { state.type = 'variable'; renderTypeSelector(); });
+      document.getElementById('input-name').addEventListener('input', (e) => { state.name = e.target.value; });
+      document.getElementById('input-fixed-amount').addEventListener('change', (e) => {
+        state.fixedAmount = parseBRL(e.target.value);
+        e.target.value = formatInputBRL(state.fixedAmount);
+      });
+
+      document.getElementById('expense-editor-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const msg = state.mode === 'edit'
+          ? `Registro "${state.name}" atualizado com sucesso.`
+          : `Despesa "${state.name}" adicionada ao controle anual.`;
+        showFeedback(msg);
+      });
+
+      document.getElementById('btn-delete').addEventListener('click', () => {
+        showFeedback(`Registro "${state.name}" apagado.`);
+      });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,539 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciamento de Proventos — Caderno Mensal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#7B4400',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#9A5B13',
+        'light-on-primary-container': '#FFE7D5',
+        'light-secondary': '#1960A3',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D3E4FF',
+        'light-on-secondary-container': '#00315C',
+        'light-tertiary': '#005878',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C3E7FF',
+        'light-on-tertiary-container': '#003549',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF9F3',
+        'light-on-background': '#1B1C19',
+        'light-surface': '#FBF9F3',
+        'light-surface-dim': '#DCDAD4',
+        'light-surface-bright': '#FBF9F3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3EE',
+        'light-surface-container': '#F0EEE8',
+        'light-surface-container-high': '#EAE8E2',
+        'light-surface-container-highest': '#E4E2DD',
+        'light-on-surface': '#1B1C19',
+        'light-surface-variant': '#F4DFCE',
+        'light-on-surface-variant': '#524438',
+        'light-outline': '#857466',
+        'light-outline-variant': '#D7C3B3',
+        'light-inverse-surface': '#30312D',
+        'light-inverse-on-surface': '#F2F1EB',
+        'light-inverse-primary': '#FFB875',
+        'dark-primary': '#FFB875',
+        'dark-on-primary': '#4B2800',
+        'dark-primary-container': '#9A5B13',
+        'dark-on-primary-container': '#FFE7D5',
+        'dark-secondary': '#A2C9FF',
+        'dark-on-secondary': '#00315C',
+        'dark-secondary-container': '#015699',
+        'dark-on-secondary-container': '#D3E4FF',
+        'dark-tertiary': '#80D0FC',
+        'dark-on-tertiary': '#003549',
+        'dark-tertiary-container': '#004C69',
+        'dark-on-tertiary-container': '#C3E7FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131410',
+        'dark-on-background': '#E4E2DD',
+        'dark-surface': '#131410',
+        'dark-surface-dim': '#131410',
+        'dark-surface-bright': '#393936',
+        'dark-surface-container-lowest': '#0E0F0B',
+        'dark-surface-container-low': '#1B1C19',
+        'dark-surface-container': '#1F201C',
+        'dark-surface-container-high': '#2A2A27',
+        'dark-surface-container-highest': '#353531',
+        'dark-on-surface': '#E4E2DD',
+        'dark-surface-variant': '#524438',
+        'dark-on-surface-variant': '#D7C3B3',
+        'dark-outline': '#A08D7F',
+        'dark-outline-variant': '#524438',
+        'dark-inverse-surface': '#E4E2DD',
+        'dark-inverse-on-surface': '#30312D',
+        'dark-inverse-primary': '#8C5005',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'row-pad': '10px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col bg-light-surface pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Task Flow Header -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../resumo-mensal/ResumoMensal.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Voltar para Resumo Mensal" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant shrink-0 transition-colors duration-state-change hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-headline-md text-light-on-surface truncate">Proventos e Salário</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant truncate">Salário e extras pontuais (2024)</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex flex-col gap-gutter-lg px-page-margin pt-gutter-lg">
+
+      <!-- Feedback Banner -->
+      <div id="feedback-banner" hidden class="p-gutter-md rounded-lg bg-success-container text-on-success-container border border-light-outline-variant flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+        <span id="feedback-text" class="font-label text-label-lg" data-design-text-token="label-lg">Proventos atualizados com sucesso.</span>
+      </div>
+
+      <!-- Annual Income Summary Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Total de proventos no ano</span>
+            <p id="annual-total" class="font-mono text-display-lg-mobile text-light-on-surface tabular-nums" data-design-text-token="display-lg-mobile">R$ 0,00</p>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">2024</span>
+        </header>
+
+        <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+          <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Média mensal</span>
+            <span id="annual-average" class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">R$ 0,00</span>
+          </div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Saldo anual previsto</span>
+            <span id="annual-net" class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">R$ 0,00</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Quick Replicate Helper -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Salário base recorrente</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Aplique um valor fixo para todos os meses</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <div class="relative flex-1 flex items-center">
+            <span aria-hidden="true" class="absolute left-gutter-md font-mono text-mono-sm text-light-on-surface-variant">R$</span>
+            <input id="quick-salary-input" type="text" inputmode="decimal" value="4.500,00" aria-label="Salário base para replicar" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant pl-10 pr-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </div>
+          <button id="btn-apply-all" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-sm shrink-0 transition-colors duration-state-change hover:bg-light-surface-container">
+            <span data-design-text-token="label-sm">Aplicar em todos</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 12-Month Salary List -->
+      <section class="flex flex-col gap-gutter-sm" aria-label="Salário por mês">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Salário por mês</h2>
+          <span class="font-body text-body-sm text-light-on-surface-variant">12 meses</span>
+        </div>
+
+        <div id="months-list" class="flex flex-col gap-gutter-sm">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Sticky Footer Action -->
+    <footer class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-light-surface border-t border-light-outline-variant px-page-margin py-gutter-md flex items-center gap-gutter-sm z-20">
+      <button id="btn-save-salaries" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+        <span data-design-text-token="label-lg">Salvar proventos</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- Modal / Bottom Sheet: Add Extra Income -->
+  <div id="extra-income-sheet" hidden class="fixed inset-0 z-40 flex items-end justify-center bg-light-on-surface/40">
+    <div class="w-full max-w-md bg-light-surface border-t border-light-outline-variant rounded-t-xl p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <h2 id="extra-sheet-title" class="font-headline text-headline-md text-light-on-surface">Novo provento extra</h2>
+          <p id="extra-sheet-subtitle" class="font-body text-body-sm text-light-on-surface-variant">Entrada pontual no mês</p>
+        </div>
+        <button id="btn-close-extra" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Fechar painel" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Quick Suggestions -->
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant">Sugestões rápidas</span>
+        <div class="flex flex-wrap items-center gap-gutter-xs" id="extra-suggestions">
+          <button type="button" data-suggest="Férias (1/3)" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low">Férias (1/3)</button>
+          <button type="button" data-suggest="1ª Parcela 13º" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low">1ª Parcela 13º</button>
+          <button type="button" data-suggest="2ª Parcela 13º" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low">2ª Parcela 13º</button>
+          <button type="button" data-suggest="Restituição IR" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low">Restituição IR</button>
+        </div>
+      </div>
+
+      <form id="extra-income-form" class="flex flex-col gap-gutter-md">
+        <input type="hidden" id="extra-month-id">
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Descrição do provento</span>
+          <input id="extra-desc-input" type="text" required placeholder="Ex: Férias, Parcela do 13º, Restituição IR" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </label>
+
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Valor (R$)</span>
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="absolute left-gutter-md font-mono text-mono-sm text-light-on-surface-variant">R$</span>
+            <input id="extra-amount-input" type="text" inputmode="decimal" required placeholder="0,00" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </div>
+        </label>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+          <span data-design-text-token="label-lg">Adicionar provento</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const MONTHS = [
+        { id: 'jan', full: 'Janeiro', badge: 'jan/24', expense: 6927.97 },
+        { id: 'fev', full: 'Fevereiro', badge: 'fev/24', expense: 4018.98 },
+        { id: 'mar', full: 'Março', badge: 'mar/24', expense: 2875.12 },
+        { id: 'abr', full: 'Abril', badge: 'abr/24', expense: 2875.12 },
+        { id: 'mai', full: 'Maio', badge: 'mai/24', expense: 2875.12 },
+        { id: 'jun', full: 'Junho', badge: 'jun/24', expense: 2875.12 },
+        { id: 'jul', full: 'Julho', badge: 'jul/24', expense: 2875.12 },
+        { id: 'ago', full: 'Agosto', badge: 'ago/24', expense: 2875.12 },
+        { id: 'set', full: 'Setembro', badge: 'set/24', expense: 2875.12 },
+        { id: 'out', full: 'Outubro', badge: 'out/24', expense: 2875.12 },
+        { id: 'nov', full: 'Novembro', badge: 'nov/24', expense: 2875.12 },
+        { id: 'dez', full: 'Dezembro', badge: 'dez/24', expense: 2875.12 }
+      ];
+
+      const salaries = {
+        jan: 2500.00, fev: 4500.00, mar: 4500.00, abr: 4500.00,
+        mai: 4500.00, jun: 4500.00, jul: 4500.00, ago: 4500.00,
+        set: 4500.00, out: 4500.00, nov: 4500.00, dez: 4500.00
+      };
+
+      const extras = {
+        jan: [],
+        fev: [],
+        mar: [],
+        abr: [],
+        mai: [{ id: 'ext-1', label: 'Restituição IR', amount: 850.00 }],
+        jun: [],
+        jul: [{ id: 'ext-2', label: 'Férias (1/3)', amount: 1500.00 }],
+        ago: [],
+        set: [],
+        out: [],
+        nov: [{ id: 'ext-3', label: '1ª Parcela 13º', amount: 2250.00 }],
+        dez: [{ id: 'ext-4', label: '2ª Parcela 13º', amount: 2250.00 }]
+      };
+
+      function formatBRL(val) {
+        const sign = val < 0 ? '-' : '';
+        const abs = Math.abs(val);
+        return sign + 'R$ ' + abs.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function formatInputBRL(val) {
+        return (val || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function parseBRL(str) {
+        if (!str) return 0;
+        const cleaned = String(str).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
+        const num = parseFloat(cleaned);
+        return isNaN(num) ? 0 : Math.max(0, num);
+      }
+
+      function getMonthExtrasTotal(mId) {
+        return (extras[mId] || []).reduce((acc, item) => acc + item.amount, 0);
+      }
+
+      function renderSummary() {
+        let totalIncome = 0;
+        let totalExpense = 0;
+        MONTHS.forEach(m => {
+          totalIncome += (salaries[m.id] || 0) + getMonthExtrasTotal(m.id);
+          totalExpense += m.expense;
+        });
+        const avg = totalIncome / 12;
+        const net = totalIncome - totalExpense;
+
+        document.getElementById('annual-total').textContent = formatBRL(totalIncome);
+        document.getElementById('annual-average').textContent = formatBRL(avg);
+
+        const netEl = document.getElementById('annual-net');
+        netEl.textContent = formatBRL(net);
+        netEl.className = 'font-mono text-mono-md tabular-nums ' + (net < 0 ? 'text-light-error' : 'text-success');
+      }
+
+      function renderMonths() {
+        const container = document.getElementById('months-list');
+        container.innerHTML = MONTHS.map(m => {
+          const sal = salaries[m.id] || 0;
+          const monthExtras = extras[m.id] || [];
+          const extrasSum = getMonthExtrasTotal(m.id);
+          const totalMonthIncome = sal + extrasSum;
+          const balance = totalMonthIncome - m.expense;
+          const balanceCls = balance < 0 ? 'text-light-error' : 'text-success';
+
+          const extrasHtml = monthExtras.length > 0 ? `
+            <div class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-light-outline-variant">
+              ${monthExtras.map(ex => `
+                <div class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded bg-light-secondary-container/40 border border-light-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface truncate">${ex.label}</span>
+                  <div class="flex items-center gap-gutter-xs shrink-0">
+                    <span class="font-mono text-mono-sm text-light-secondary tabular-nums">+ ${formatBRL(ex.amount)}</span>
+                    <button type="button" data-remove-extra="${m.id}:${ex.id}" aria-label="Remover ${ex.label}" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : '';
+
+          return `
+            <article
+              data-component-id="card-elevated"
+              data-component-type="card"
+              data-component-variant="elevated"
+              class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm"
+            >
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">${m.full}</span>
+                  <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm">${m.badge}</span>
+                </div>
+                <span class="font-mono text-mono-sm ${balanceCls} tabular-nums" data-design-text-token="mono-sm">Saldo: ${formatBRL(balance)}</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="relative flex-1 flex items-center">
+                  <span aria-hidden="true" class="absolute left-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">R$</span>
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    data-salary-month="${m.id}"
+                    value="${formatInputBRL(sal)}"
+                    aria-label="Salário de ${m.full}"
+                    class="w-full rounded bg-light-surface-container-low border border-light-outline-variant pl-9 pr-gutter-sm py-gutter-xs font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                  >
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="block font-body text-body-sm text-light-on-surface-variant">Despesas</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">${formatBRL(m.expense)}</span>
+                </div>
+              </div>
+
+              ${extrasHtml}
+
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                  Total entradas: <strong class="font-mono text-mono-sm text-light-on-surface">${formatBRL(totalMonthIncome)}</strong>
+                </span>
+                <button
+                  type="button"
+                  data-add-extra="${m.id}"
+                  class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-primary hover:bg-light-surface-container"
+                >
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
+                  <span>Outro provento</span>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        container.querySelectorAll('input[data-salary-month]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const mId = inp.getAttribute('data-salary-month');
+            salaries[mId] = parseBRL(inp.value);
+            inp.value = formatInputBRL(salaries[mId]);
+            renderSummary();
+            renderMonths();
+          });
+        });
+
+        container.querySelectorAll('button[data-add-extra]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mId = btn.getAttribute('data-add-extra');
+            const mObj = MONTHS.find(item => item.id === mId);
+            document.getElementById('extra-month-id').value = mId;
+            document.getElementById('extra-sheet-title').textContent = `Provento extra em ${mObj ? mObj.full : mId}`;
+            document.getElementById('extra-desc-input').value = '';
+            document.getElementById('extra-amount-input').value = '';
+            document.getElementById('extra-income-sheet').hidden = false;
+          });
+        });
+
+        container.querySelectorAll('button[data-remove-extra]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [mId, exId] = btn.getAttribute('data-remove-extra').split(':');
+            extras[mId] = (extras[mId] || []).filter(item => item.id !== exId);
+            renderSummary();
+            renderMonths();
+          });
+        });
+      }
+
+      document.getElementById('btn-close-extra').addEventListener('click', () => {
+        document.getElementById('extra-income-sheet').hidden = true;
+      });
+
+      document.querySelectorAll('#extra-suggestions button[data-suggest]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('extra-desc-input').value = btn.getAttribute('data-suggest');
+        });
+      });
+
+      document.getElementById('extra-income-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const mId = document.getElementById('extra-month-id').value;
+        const label = document.getElementById('extra-desc-input').value.trim();
+        const amount = parseBRL(document.getElementById('extra-amount-input').value);
+        if (!label || amount <= 0) return;
+
+        extras[mId] = extras[mId] || [];
+        extras[mId].push({ id: 'ext-' + Date.now(), label, amount });
+        document.getElementById('extra-income-sheet').hidden = true;
+        document.getElementById('feedback-text').textContent = `"${label}" (${formatBRL(amount)}) adicionado.`;
+        document.getElementById('feedback-banner').hidden = false;
+        renderSummary();
+        renderMonths();
+      });
+
+      document.getElementById('btn-apply-all').addEventListener('click', () => {
+        const val = parseBRL(document.getElementById('quick-salary-input').value);
+        MONTHS.forEach(m => { salaries[m.id] = val; });
+        document.getElementById('feedback-text').textContent = `Salário base ${formatBRL(val)} aplicado para todos os 12 meses.`;
+        document.getElementById('feedback-banner').hidden = false;
+        renderSummary();
+        renderMonths();
+      });
+
+      document.getElementById('btn-save-salaries').addEventListener('click', () => {
+        document.getElementById('feedback-text').textContent = 'Proventos mensais salvos com sucesso.';
+        document.getElementById('feedback-banner').hidden = false;
+      });
+
+      renderSummary();
+      renderMonths();
+    })();
+  </script>
+
+
+</body></html>
