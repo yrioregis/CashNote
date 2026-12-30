@@ -5,10 +5,12 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/components/useColorScheme';
+import { darkTheme, lightTheme } from '@/src/theme';
+import type { Theme } from '@react-navigation/native';
 
 export {
   // Catch any errors thrown by the Layout component.
-  ErrorBoundary,
+  ErrorBoundary
 } from 'expo-router';
 
 export const unstable_settings = {
@@ -21,7 +23,17 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
+    OutfitRegular: require('../assets/fonts/Outfit-Regular.ttf'),
+    OutfitMedium: require('../assets/fonts/Outfit-Medium.ttf'),
+    OutfitSemiBold: require('../assets/fonts/Outfit-SemiBold.ttf'),
+    OutfitBold: require('../assets/fonts/Outfit-Bold.ttf'),
+
+    CommissionerRegular: require('../assets/fonts/Commissioner-Regular.ttf'),
+    CommissionerSemiBold: require('../assets/fonts/Commissioner-SemiBold.ttf'),
+
+    SplineSansMonoMedium: require('../assets/fonts/SplineSansMono-Medium.ttf'),
+    SplineSansMonoSemiBold: require('../assets/fonts/SplineSansMono-SemiBold.ttf'),
+    SplineSansMonoBold: require('../assets/fonts/SplineSansMono-Bold.ttf'),
   });
 
   // Expo Router uses Error Boundaries to catch errors in the navigation tree.
@@ -42,11 +54,31 @@ export default function RootLayout() {
   return <RootLayoutNav />;
 }
 
+
+
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
 
+  const appTheme = colorScheme === 'dark' ? darkTheme : lightTheme;
+
+  const baseTheme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
+
+  const navigationTheme: Theme = {
+    ...baseTheme,
+    dark: colorScheme === 'dark',
+    colors: {
+      ...baseTheme.colors,
+      primary: appTheme.colors.primary,
+      background: appTheme.colors.background,
+      card: appTheme.colors.surface,
+      text: appTheme.colors['on-background'],
+      border: appTheme.colors.outline,
+      notification: appTheme.colors.error,
+    },
+  };
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navigationTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />

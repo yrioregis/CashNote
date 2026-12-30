@@ -1,19 +1,22 @@
-const tintColorLight = '#2f95dc';
-const tintColorDark = '#fff';
+
+import { colors } from '@/src/constants/colors';
+
+const tintColorLight = colors.light.primary;
+const tintColorDark = colors.dark.primary;
 
 export default {
   light: {
-    text: '#000',
-    background: '#fff',
+    text: colors.light['on-background'],
+    background: colors.light.background,
     tint: tintColorLight,
-    tabIconDefault: '#ccc',
+    tabIconDefault: colors.light['on-surface-variant'],
     tabIconSelected: tintColorLight,
   },
   dark: {
-    text: '#fff',
-    background: '#000',
+    text: colors.dark['on-background'],
+    background: colors.dark.background,
     tint: tintColorDark,
-    tabIconDefault: '#ccc',
+    tabIconDefault: colors.dark['on-surface-variant'],
     tabIconSelected: tintColorDark,
   },
 };
