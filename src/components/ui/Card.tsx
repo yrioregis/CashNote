@@ -1,12 +1,12 @@
 
 import type { ReactNode } from 'react';
 import {
-    StyleSheet,
-    View,
-    type ViewStyle,
+  StyleSheet,
+  View,
+  type ViewStyle,
 } from 'react-native';
 
-import { lightTheme } from '@/src/theme';
+import { useAppTheme } from '@/src/theme/ThemeContext';
 
 interface CardProps {
   children: ReactNode;
@@ -17,17 +17,19 @@ interface CardProps {
 export function Card({
   children,
   style,
-  padding = lightTheme.spacing['gutter-lg'],
+  padding,
 }: CardProps) {
+  const theme = useAppTheme();
+
   return (
     <View
       style={[
         styles.container,
         {
-          padding,
-          backgroundColor: lightTheme.colors.surface,
-          borderColor: lightTheme.colors.outline,
-          borderRadius: lightTheme.shapes.lg,
+          padding: padding ?? theme.spacing['gutter-lg'],
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors['outline-variant'],
+          borderRadius: theme.shapes.lg,
         },
         style,
       ]}

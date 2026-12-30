@@ -7,9 +7,24 @@ import { typography } from '@/src/constants/typography';
 
 export type ThemeMode = 'light' | 'dark';
 
+
 export type ColorPalette = {
-  [Key in keyof typeof colors.light]: string;
+  [Key in
+    | keyof typeof colors.light
+    | keyof Pick<
+        typeof colors,
+        | 'success'
+        | 'on-success'
+        | 'success-container'
+        | 'on-success-container'
+        | 'warning'
+        | 'on-warning'
+        | 'warning-container'
+        | 'on-warning-container'
+      >
+  ]: string;
 };
+
 
 export interface AppTheme {
   mode: ThemeMode;

@@ -8,7 +8,17 @@ import type { AppTheme } from './types';
 
 export const darkTheme: AppTheme = {
   mode: 'dark',
-  colors: colors.dark,
+  colors: {
+    ...colors.dark,
+    success: colors.success,
+    'on-success': colors['on-success'],
+    'success-container': colors['success-container'],
+    'on-success-container': colors['on-success-container'],
+    warning: colors.warning,
+    'on-warning': colors['on-warning'],
+    'warning-container': colors['warning-container'],
+    'on-warning-container': colors['on-warning-container'],
+  },
   typography,
   spacing,
   shapes,
