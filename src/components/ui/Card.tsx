@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import {
   StyleSheet,
   View,
+  type StyleProp,
   type ViewStyle,
 } from 'react-native';
 
@@ -10,7 +11,7 @@ import { useAppTheme } from '@/src/theme/ThemeContext';
 
 interface CardProps {
   children: ReactNode;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
   padding?: number;
 }
 
