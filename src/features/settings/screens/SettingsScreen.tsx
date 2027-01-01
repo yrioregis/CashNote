@@ -2,6 +2,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AppearanceSelector } from '@/src/features/settings/components/AppearanceSelector';
+import { FinancialYearSelector } from '@/src/features/settings/components/FinancialYearSelector';
 import { useAppTheme } from '@/src/theme/ThemeContext';
 import { resolveFontFamily } from '@/src/theme/fontFamily';
 
@@ -15,6 +16,7 @@ export function SettingsScreen() {
         { backgroundColor: theme.colors.background },
       ]}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
         <Text
@@ -53,6 +55,18 @@ export function SettingsScreen() {
       >
         <AppearanceSelector />
       </View>
+
+      <View
+        style={[
+          styles.section,
+          {
+            backgroundColor: theme.colors.surface,
+            borderColor: theme.colors.outline,
+          },
+        ]}
+      >
+        <FinancialYearSelector />
+      </View>
     </ScrollView>
   );
 }
@@ -65,7 +79,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 24,
     paddingBottom: 32,
-    gap: 24,
+    gap: 20,
   },
   header: {
     gap: 4,

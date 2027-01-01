@@ -10,6 +10,11 @@ import {
   SafeAreaView,
 } from 'react-native-safe-area-context';
 
+import {
+  FinancialYearProvider,
+  useFinancialYear,
+} from '@/src/features/settings/FinancialYearContext';
+
 import { getDatabase } from '@/src/database';
 import { AppThemeProvider, useAppTheme, useThemePreference } from '@/src/theme/ThemeContext';
 
@@ -84,7 +89,9 @@ function RootLayoutNav() {
   return (
     <SafeAreaProvider>
       <AppThemeProvider>
-        <ThemedNavigation />
+        <FinancialYearProvider>
+          <ThemedNavigation />
+        </FinancialYearProvider>
       </AppThemeProvider>
     </SafeAreaProvider>
   );
@@ -93,6 +100,7 @@ function RootLayoutNav() {
 function ThemedNavigation() {
   const appTheme = useAppTheme();
   const { isThemeReady } = useThemePreference();
+  const { isFinancialYearReady } = useFinancialYear();
 
   const baseTheme =
     appTheme.mode === 'dark' ? DarkTheme : DefaultTheme;
@@ -112,12 +120,12 @@ function ThemedNavigation() {
   };
 
   useEffect(() => {
-    if (isThemeReady) {
+    if (isThemeReady && isFinancialYearReady) {
       void SplashScreen.hideAsync();
     }
-  }, [isThemeReady]);
+  }, [isThemeReady, isFinancialYearReady]);
 
-  if (!isThemeReady) {
+  if (!isThemeReady || !isFinancialYearReady) {
     return null;
   }
 

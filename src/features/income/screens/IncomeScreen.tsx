@@ -1,19 +1,19 @@
 
 import { useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
 import { Button } from '@/src/components/ui';
 import {
-    incomeRepository,
-    type ExtraIncome,
-    type MonthlySalary,
+  incomeRepository,
+  type ExtraIncome,
+  type MonthlySalary,
 } from '@/src/database/repositories/incomeRepository';
 import { PeriodSelector } from '@/src/features/dashboard/components/PeriodSelector';
 import { ExtraIncomeForm } from '@/src/features/income/components/ExtraIncomeForm';
@@ -22,6 +22,7 @@ import { MonthlySalaryForm } from '@/src/features/income/components/MonthlySalar
 import { MonthlySalaryListItem } from '@/src/features/income/components/MonthlySalaryListItem';
 import { SalarySettingsForm } from '@/src/features/income/components/SalarySettingsForm';
 import { useIncome } from '@/src/features/income/hooks/useIncome';
+import { useFinancialYear } from '@/src/features/settings/FinancialYearContext';
 import { useAppTheme } from '@/src/theme/ThemeContext';
 import { resolveFontFamily } from '@/src/theme/fontFamily';
 
@@ -34,10 +35,11 @@ type ActiveForm =
 export function IncomeScreen() {
   const theme = useAppTheme();
 
-  const today = new Date();
+  const [month, setMonth] = useState(
+    () => new Date().getMonth() + 1,
+  );
 
-  const [year, setYear] = useState(today.getFullYear());
-  const [month, setMonth] = useState(today.getMonth() + 1);
+  const { financialYear, setFinancialYear } = useFinancialYear();
 
   const [activeForm, setActiveForm] = useState<ActiveForm>(null);
   const [editingSalary, setEditingSalary] =
@@ -52,7 +54,7 @@ export function IncomeScreen() {
     loading,
     error,
     refresh,
-  } = useIncome(year, month);
+  } = useIncome(financialYear, month);
 
   const selectedSalary = salaries.find(
     (salary) => salary.month === month,
@@ -78,10 +80,20 @@ export function IncomeScreen() {
     });
   }
 
-  function handlePeriodChange(nextMonth: number, nextYear: number) {
-    setMonth(nextMonth);
-    setYear(nextYear);
-    setActiveForm(null);
+  async function handlePeriodChange(
+    nextMonth: number,
+    nextYear: number,
+  ) {
+    try {
+      if (nextYear !== financialYear) {
+        await setFinancialYear(nextYear);
+      }
+
+      setMonth(nextMonth);
+      setActiveForm(null);
+    } catch (error) {
+      console.error('Erro ao alterar período dos proventos:', error);
+    }
   }
 
   function handleOpenSalarySettings() {
@@ -166,7 +178,7 @@ export function IncomeScreen() {
 
       {activeForm === 'settings' ? (
         <SalarySettingsForm
-          year={year}
+          year={financialYear}
           onSuccess={handleSuccess}
         />
       ) : activeForm === 'salary' && editingSalary ? (
@@ -177,7 +189,7 @@ export function IncomeScreen() {
         />
       ) : activeForm === 'extra' ? (
         <ExtraIncomeForm
-          year={year}
+          year={financialYear}
           month={month}
           income={editingExtra}
           onSuccess={handleSuccess}
@@ -191,7 +203,7 @@ export function IncomeScreen() {
         >
           <PeriodSelector
             month={month}
-            year={year}
+            year={financialYear}
             onChange={handlePeriodChange}
           />
 
@@ -315,7 +327,7 @@ export function IncomeScreen() {
                         { color: theme.colors['on-surface-variant'] },
                       ]}
                     >
-                      Configuração anual de {year}
+                      Configuração anual de {financialYear}
                     </Text>
                   </View>
 
@@ -434,7 +446,7 @@ export function IncomeScreen() {
                         { color: theme.colors['on-surface-variant'] },
                       ]}
                     >
-                      Recebimentos adicionais de {year}
+                      Recebimentos adicionais de {financialYear}
                     </Text>
                   </View>
 

@@ -1,10 +1,10 @@
 
 import {
-    ActivityIndicator,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
 import { Button } from '@/src/components/ui';
@@ -29,9 +29,16 @@ export default function DashboardScreen() {
     refresh,
   } = useDashboard();
 
-  function handlePeriodChange(month: number, year: number) {
-    changeMonth(month);
-    changeYear(year);
+  async function handlePeriodChange(month: number, year: number) {
+    try {
+      if (year !== period.year) {
+        await changeYear(year);
+      }
+
+      changeMonth(month);
+    } catch (error) {
+      console.error('Erro ao alterar período financeiro:', error);
+    }
   }
 
   if (loading && !summary) {

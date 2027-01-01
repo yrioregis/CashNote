@@ -2,9 +2,10 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import {
-    financialSummaryRepository,
-    type FinancialMonthlySummary,
+  financialSummaryRepository,
+  type FinancialMonthlySummary,
 } from '@/src/database/repositories/financialSummaryRepository';
+import { useFinancialYear } from '@/src/features/settings/FinancialYearContext';
 
 interface DashboardState {
   summary: FinancialMonthlySummary | null;
@@ -13,14 +14,15 @@ interface DashboardState {
 }
 
 export function useDashboard() {
-  const [period, setPeriod] = useState(() => {
-    const today = new Date();
+  const {
+    financialYear,
+    setFinancialYear,
+    isFinancialYearReady,
+  } = useFinancialYear();
 
-    return {
-      year: today.getFullYear(),
-      month: today.getMonth() + 1,
-    };
-  });
+  const [month, setMonth] = useState(
+    () => new Date().getMonth() + 1,
+  );
 
   const [state, setState] = useState<DashboardState>({
     summary: null,
@@ -29,6 +31,10 @@ export function useDashboard() {
   });
 
   const loadSummary = useCallback(async () => {
+    if (!isFinancialYearReady) {
+      return;
+    }
+
     setState((previous) => ({
       ...previous,
       loading: true,
@@ -38,8 +44,8 @@ export function useDashboard() {
     try {
       const summary =
         await financialSummaryRepository.getMonthlySummary(
-          period.year,
-          period.month,
+          financialYear,
+          month,
         );
 
       setState({
@@ -57,28 +63,35 @@ export function useDashboard() {
             : 'Não foi possível carregar o resumo financeiro.',
       }));
     }
-  }, [period]);
+  }, [financialYear, month, isFinancialYearReady]);
 
   useEffect(() => {
-    loadSummary();
+    void loadSummary();
   }, [loadSummary]);
 
-  const changeMonth = useCallback((month: number) => {
-    setPeriod((previous) => ({
-      ...previous,
-      month,
-    }));
-  }, []);
+  const changeMonth = useCallback(
+    (nextMonth: number) => {
+      if (!Number.isInteger(nextMonth) || nextMonth < 1 || nextMonth > 12) {
+        return;
+      }
 
-  const changeYear = useCallback((year: number) => {
-    setPeriod((previous) => ({
-      ...previous,
-      year,
-    }));
-  }, []);
+      setMonth(nextMonth);
+    },
+    [],
+  );
+
+  const changeYear = useCallback(
+    async (year: number) => {
+      await setFinancialYear(year);
+    },
+    [setFinancialYear],
+  );
 
   return {
-    period,
+    period: {
+      month,
+      year: financialYear,
+    },
     summary: state.summary,
     loading: state.loading,
     error: state.error,

@@ -1,35 +1,40 @@
 
 import { useState } from 'react';
 import {
-    ActivityIndicator,
-    FlatList,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
 import { Button, Card } from '@/src/components/ui';
 import type { ExpenseMonth } from '@/src/database/repositories/expenseRepository';
 import { PeriodSelector } from '@/src/features/dashboard/components/PeriodSelector';
+import { useFinancialYear } from '@/src/features/settings/FinancialYearContext';
 import { ExpenseForm } from '@/src/features/transactions/components/ExpenseForm';
 import { ExpenseListItem } from '@/src/features/transactions/components/ExpenseListItem';
 import { useExpenses } from '@/src/features/transactions/hooks/useExpenses';
-import { useAppTheme } from '@/src/theme/ThemeContext';
 import { resolveFontFamily } from '@/src/theme/fontFamily';
+import { useAppTheme } from '@/src/theme/ThemeContext';
 
 export default function ExpensesScreen() {
   const theme = useAppTheme();
 
-  const today = new Date();
+  const [month, setMonth] = useState(
+    () => new Date().getMonth() + 1,
+  );
 
-  const [month, setMonth] = useState(today.getMonth() + 1);
-  const [year, setYear] = useState(today.getFullYear());
+  const { financialYear, setFinancialYear } = useFinancialYear();
 
   const [showForm, setShowForm] = useState(false);
   const [selectedExpense, setSelectedExpense] =
   useState<ExpenseMonth | null>(null);
 
-  const { expenses, loading, error, refresh } = useExpenses(year, month);
+  const { expenses, loading, error, refresh } = useExpenses(
+    financialYear,
+    month,
+  );
 
   const paidTotal = expenses
     .filter((expense) => expense.status === 'paid')
@@ -39,9 +44,19 @@ export default function ExpensesScreen() {
     .filter((expense) => expense.status === 'pending')
     .reduce((total, expense) => total + expense.amountCents, 0);
 
-  function handlePeriodChange(nextMonth: number, nextYear: number) {
-    setMonth(nextMonth);
-    setYear(nextYear);
+  async function handlePeriodChange(
+    nextMonth: number,
+    nextYear: number,
+  ) {
+    try {
+      if (nextYear !== financialYear) {
+        await setFinancialYear(nextYear);
+      }
+
+      setMonth(nextMonth);
+    } catch (error) {
+      console.error('Erro ao alterar período das despesas:', error);
+    }
   }
 
   return (
@@ -93,7 +108,7 @@ export default function ExpensesScreen() {
 
         {showForm ? (
             <ExpenseForm
-                year={year}
+                year={financialYear}
                 expense={selectedExpense ?? undefined}
                 onSuccess={() => {
                 setShowForm(false);
@@ -109,7 +124,7 @@ export default function ExpensesScreen() {
         <>
             <PeriodSelector
             month={month}
-            year={year}
+            year={financialYear}
             onChange={handlePeriodChange}
             />
 
