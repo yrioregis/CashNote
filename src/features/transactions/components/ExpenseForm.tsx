@@ -1,18 +1,18 @@
 
 import { useEffect, useState } from 'react';
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
 import { Button, InputField, SelectionButton } from '@/src/components/ui';
 import { categoryRepository, type Category } from '@/src/database/repositories/categoryRepository';
 import {
-    expenseRepository,
-    type ExpenseMonth,
-    type ExpenseRecurrenceType,
+  expenseRepository,
+  type ExpenseMonth,
+  type ExpenseRecurrenceType,
 } from '@/src/database/repositories/expenseRepository';
 import { useAppTheme } from '@/src/theme/ThemeContext';
 import { resolveFontFamily } from '@/src/theme/fontFamily';
@@ -67,9 +67,11 @@ export function ExpenseForm({
 }: ExpenseFormProps) {
   const theme = useAppTheme();
 
-    const [description, setDescription] = useState(
+  const [description, setDescription] = useState(
     expense?.description ?? '',
   );
+
+  const [updatingStatus, setUpdatingStatus] = useState(false);
 
   const [categories, setCategories] = useState<Category[]>([]);
 
@@ -153,6 +155,37 @@ export function ExpenseForm({
       ...current,
       [month]: value,
     }));
+  }
+
+  async function handleTogglePaymentStatus() {
+    if (!expense) {
+      return;
+    }
+
+    const nextStatus =
+      expense.status === 'paid' ? 'pending' : 'paid';
+
+    try {
+      setUpdatingStatus(true);
+      setError(null);
+
+      await expenseRepository.setMonthlyStatus(
+        expense.expenseId,
+        year,
+        expense.month,
+        nextStatus,
+      );
+
+      onSuccess();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível atualizar o status do pagamento.',
+      );
+    } finally {
+      setUpdatingStatus(false);
+    }
   }
 
   async function handleSave() {
@@ -344,6 +377,31 @@ export function ExpenseForm({
               }
             />
           ))}
+        </View>
+      )}
+
+      {expense && (
+        <View style={styles.section}>
+          <Text
+            style={[
+              styles.sectionTitle,
+              { color: theme.colors['on-surface'] },
+            ]}
+          >
+            Status do pagamento: {expense.status === 'paid' ? 'Pago' : 'Pendente'}
+          </Text>
+
+          <Button
+            label={
+              expense.status === 'paid'
+                ? 'Voltar para pendente'
+                : 'Marcar como paga'
+            }
+            appearance={expense.status === 'paid' ? 'secondary' : undefined}
+            onPress={() => void handleTogglePaymentStatus()}
+            loading={updatingStatus}
+            disabled={saving}
+          />
         </View>
       )}
 

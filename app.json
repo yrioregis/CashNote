@@ -1,21 +1,22 @@
+
 {
   "expo": {
     "name": "CashNote",
     "slug": "CashNote",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/cashnote-logo.png",
     "scheme": "cashnote",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "br.com.cashnote.app"
     },
     "android": {
+      "package": "br.com.cashnote.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#7B4400",
+        "foregroundImage": "./assets/images/cashnote-logo.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -29,9 +30,9 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/cashnote-logo.png",
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#FBF9F3"
         }
       ],
       "expo-sqlite"

@@ -1,5 +1,6 @@
 
-import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 import {
   financialSummaryRepository,
@@ -65,9 +66,11 @@ export function useDashboard() {
     }
   }, [financialYear, month, isFinancialYearReady]);
 
-  useEffect(() => {
-    void loadSummary();
-  }, [loadSummary]);
+  useFocusEffect(
+    useCallback(() => {
+      void loadSummary();
+    }, [loadSummary]),
+  );
 
   const changeMonth = useCallback(
     (nextMonth: number) => {
