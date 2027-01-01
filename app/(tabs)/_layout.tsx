@@ -30,12 +30,22 @@ export default function TabLayout() {
         }}
       />
 
+      
       <Tabs.Screen
-        name="two"
+        name="categories"
         options={{
-          href: null,
+          title: 'Categorias',
+          tabBarLabel: 'Categorias',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="pricetag-outline"
+              size={size}
+              color={typeof color === 'string' ? color : '#7B4400'}
+            />
+          ),
         }}
       />
+
     </Tabs>
   );
 }

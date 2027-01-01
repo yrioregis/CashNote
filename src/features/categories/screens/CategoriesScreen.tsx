@@ -1,0 +1,318 @@
+
+import { useCallback, useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+
+import { Button, Card, StatusBadge } from '@/src/components/ui';
+import {
+  categoryRepository,
+  type Category,
+  type CategoryType,
+} from '@/src/database/repositories/categoryRepository';
+import { CategoryForm } from '@/src/features/categories/components/CategoryForm';
+import { useAppTheme } from '@/src/theme/ThemeContext';
+import { resolveFontFamily } from '@/src/theme/fontFamily';
+
+export default function CategoriesScreen() {
+  const theme = useAppTheme();
+
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [selectedType, setSelectedType] = useState<CategoryType>('expense');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+
+  const loadCategories = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const result = await categoryRepository.findAll(selectedType);
+      setCategories(result);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível carregar as categorias.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedType]);
+
+  useEffect(() => {
+    loadCategories();
+  }, [loadCategories]);
+
+  function renderCategory({ item }: { item: Category }) {
+    return (
+      <Card style={styles.categoryCard}>
+        <View style={styles.categoryContent}>
+          <View
+            style={[
+              styles.categoryIcon,
+              { backgroundColor: theme.colors['primary-container'] },
+            ]}
+          >
+            <Text style={{ color: theme.colors['on-primary-container'] }}>
+              {item.type === 'expense' ? '−' : '+'}
+            </Text>
+          </View>
+
+          <View style={styles.categoryInfo}>
+            <Text
+              style={[
+                styles.categoryName,
+                { color: theme.colors['on-surface'] },
+              ]}
+            >
+              {item.name}
+            </Text>
+
+            <StatusBadge
+              label={item.type === 'expense' ? 'Despesa' : 'Receita'}
+              variant={item.type === 'expense' ? 'warning' : 'success'}
+            />
+          </View>
+
+          <Button
+            variant="icon"
+            appearance="secondary"
+            icon="create-outline"
+            accessibilityLabel={`Editar ${item.name}`}
+            onPress={() => {
+              setEditingCategory(item);
+              setShowForm(true);
+            }}
+          />
+        </View>
+      </Card>
+    );
+  }
+
+  return (
+    <View
+      style={[
+        styles.screen,
+        { backgroundColor: theme.colors.background },
+      ]}
+    >
+      <View style={styles.header}>
+        <View style={styles.headerText}>
+          <Text
+            style={[
+              styles.title,
+              { color: theme.colors['on-background'] },
+            ]}
+          >
+            Categorias
+          </Text>
+
+          <Text
+            style={[
+              styles.subtitle,
+              { color: theme.colors['on-surface-variant'] },
+            ]}
+          >
+            Organize suas receitas e despesas
+          </Text>
+        </View>
+
+        <Button
+          label="Adicionar"
+          icon="add"
+          variant="with-icon"
+          onPress={() => setShowForm(true)}
+          style={{ flexShrink: 0 }}
+        />
+      </View>
+
+      {showForm && (
+        <CategoryForm
+          category={editingCategory ?? undefined}
+          onCancel={() => {
+            setShowForm(false);
+            setEditingCategory(null);
+          }}
+          onSuccess={() => {
+            setShowForm(false);
+            setEditingCategory(null);
+            loadCategories();
+          }}
+        />
+      )}
+
+      <View style={styles.filters}>
+        <Button
+          label="Despesas"
+          appearance={selectedType === 'expense' ? 'primary' : 'secondary'}
+          onPress={() => setSelectedType('expense')}
+          style={styles.filterButton}
+        />
+
+        <Button
+          label="Receitas"
+          appearance={selectedType === 'income' ? 'primary' : 'secondary'}
+          onPress={() => setSelectedType('income')}
+          style={styles.filterButton}
+        />
+      </View>
+
+      {loading ? (
+        <View style={styles.centerContent}>
+          <ActivityIndicator size="large" color={theme.colors.primary} />
+          <Text
+            style={[
+              styles.feedbackText,
+              { color: theme.colors['on-surface-variant'] },
+            ]}
+          >
+            Carregando categorias...
+          </Text>
+        </View>
+      ) : error ? (
+        <View style={styles.centerContent}>
+          <Text
+            style={[
+              styles.feedbackText,
+              { color: theme.colors.error },
+            ]}
+          >
+            {error}
+          </Text>
+
+          <Button
+            label="Tentar novamente"
+            icon="refresh"
+            variant="with-icon"
+            onPress={loadCategories}
+          />
+        </View>
+      ) : (
+        <FlatList
+          data={categories}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={renderCategory}
+          contentContainerStyle={[
+            styles.listContent,
+            categories.length === 0 && styles.emptyList,
+          ]}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <View style={styles.centerContent}>
+              <Text
+                style={[
+                  styles.emptyTitle,
+                  { color: theme.colors['on-surface'] },
+                ]}
+              >
+                Nenhuma categoria cadastrada
+              </Text>
+
+              <Text
+                style={[
+                  styles.feedbackText,
+                  { color: theme.colors['on-surface-variant'] },
+                ]}
+              >
+                As categorias de{' '}
+                {selectedType === 'expense' ? 'despesas' : 'receitas'} aparecerão
+                aqui.
+              </Text>
+            </View>
+          }
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 24,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 24,
+  },
+  headerText: {
+    flex: 1,
+    flexShrink: 1,
+    gap: 4,
+  },
+  title: {
+    fontFamily: resolveFontFamily('Outfit', 700),
+    fontSize: 26,
+    lineHeight: 32,
+  },
+  subtitle: {
+    fontFamily: resolveFontFamily('Commissioner', 400),
+    fontSize: 13,
+  },
+  filters: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 20,
+  },
+  filterButton: {
+    flex: 1,
+  },
+  listContent: {
+    gap: 10,
+    paddingBottom: 32,
+  },
+  emptyList: {
+    flexGrow: 1,
+  },
+  categoryCard: {
+    padding: 14,
+  },
+  categoryContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  categoryIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  categoryInfo: {
+    flex: 1,
+    gap: 5,
+  },
+  categoryName: {
+    fontFamily: resolveFontFamily('Commissioner', 600),
+    fontSize: 14,
+  },
+  centerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 14,
+    padding: 24,
+  },
+  feedbackText: {
+    fontFamily: resolveFontFamily('Commissioner', 400),
+    fontSize: 13,
+    textAlign: 'center',
+  },
+  emptyTitle: {
+    fontFamily: resolveFontFamily('Outfit', 600),
+    fontSize: 17,
+    textAlign: 'center',
+  },
+});
