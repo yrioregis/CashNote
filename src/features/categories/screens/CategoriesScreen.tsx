@@ -2,10 +2,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   StyleSheet,
   Text,
-  View,
+  View
 } from 'react-native';
 
 import { Button, Card, StatusBadge } from '@/src/components/ui';
@@ -33,7 +34,7 @@ export default function CategoriesScreen() {
     setError(null);
 
     try {
-      const result = await categoryRepository.findAll(selectedType);
+      const result = await categoryRepository.findAllIncludingInactive(selectedType);
       setCategories(result);
     } catch (err) {
       setError(
@@ -79,6 +80,11 @@ export default function CategoriesScreen() {
               label={item.type === 'expense' ? 'Despesa' : 'Receita'}
               variant={item.type === 'expense' ? 'warning' : 'success'}
             />
+
+            <StatusBadge
+              label={item.active ? 'Ativa' : 'Inativa'}
+              variant={item.active ? 'success' : 'neutral'}
+            />
           </View>
 
           <Button
@@ -91,10 +97,60 @@ export default function CategoriesScreen() {
               setShowForm(true);
             }}
           />
+
+          <Button
+            variant="icon"
+            appearance="secondary"
+            icon={item.active ? 'eye-off-outline' : 'refresh-outline'}
+            accessibilityLabel={
+              item.active
+                ? `Desativar ${item.name}`
+                : `Reativar ${item.name}`
+            }
+            onPress={() => handleToggleCategory(item)}
+          />
         </View>
       </Card>
     );
   }
+
+  function handleToggleCategory(category: Category) {
+  const nextActive = !category.active;
+
+  Alert.alert(
+    nextActive ? 'Reativar categoria' : 'Desativar categoria',
+    nextActive
+      ? `Deseja reativar "${category.name}"?`
+      : `Deseja desativar "${category.name}"?`,
+    [
+      {
+        text: 'Cancelar',
+        style: 'cancel',
+      },
+      {
+        text: nextActive ? 'Reativar' : 'Desativar',
+        style: nextActive ? 'default' : 'destructive',
+        onPress: async () => {
+          try {
+            await categoryRepository.setActive(
+              category.id,
+              nextActive,
+            );
+
+            await loadCategories();
+          } catch (err) {
+            Alert.alert(
+              'Erro',
+              err instanceof Error
+                ? err.message
+                : 'Não foi possível atualizar a categoria.',
+            );
+          }
+        },
+      },
+    ],
+  );
+}
 
   return (
     <View

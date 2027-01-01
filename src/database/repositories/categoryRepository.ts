@@ -96,6 +96,26 @@ export const categoryRepository = {
     return rows.map(mapCategory);
   },
 
+
+  async findAllIncludingInactive(type?: CategoryType): Promise<Category[]> {
+    const database = await getDatabase();
+
+    const rows = type
+      ? await database.getAllAsync<CategoryRow>(
+          `SELECT * FROM categories
+          WHERE type = ?
+          ORDER BY active DESC, name COLLATE NOCASE;`,
+          type,
+        )
+      : await database.getAllAsync<CategoryRow>(
+          `SELECT * FROM categories
+          ORDER BY active DESC, name COLLATE NOCASE;`,
+        );
+
+    return rows.map(mapCategory);
+  },
+
+
   async findById(id: number): Promise<Category | null> {
     validateCategoryId(id);
 

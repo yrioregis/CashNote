@@ -46,6 +46,21 @@ export default function TabLayout() {
         }}
       />
 
+      <Tabs.Screen
+        name="expenses"
+        options={{
+          title: 'Despesas',
+          tabBarLabel: 'Despesas',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="wallet-outline"
+              size={size}
+              color={typeof color === 'string' ? color : '#7B4400'}
+            />
+          ),
+        }}
+      />
+
     </Tabs>
   );
 }

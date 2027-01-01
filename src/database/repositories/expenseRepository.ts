@@ -186,6 +186,98 @@ export const expenseRepository = {
     return mapExpense(expense);
   },
 
+    async createWithMonthlyValues(
+    description: string,
+    recurrenceType: ExpenseRecurrenceType,
+    categoryId: number | null,
+    year: number,
+    amountsCents: number[],
+  ): Promise<Expense> {
+    const normalizedDescription = validateDescription(description);
+    validateRecurrenceType(recurrenceType);
+    validatePeriod(year, 1);
+
+    if (amountsCents.length !== 12) {
+      throw new Error('É necessário informar os valores dos 12 meses.');
+    }
+
+    amountsCents.forEach((amount) => validateAmount(amount));
+
+    if (
+      categoryId !== null &&
+      (!Number.isInteger(categoryId) || categoryId <= 0)
+    ) {
+      throw new Error('Identificador de categoria inválido.');
+    }
+
+    const database = await getDatabase();
+
+    let expenseId = 0;
+
+    await database.withTransactionAsync(async () => {
+      if (categoryId !== null) {
+        const category = await database.getFirstAsync<{
+          id: number;
+          type: string;
+          active: number;
+        }>(
+          `SELECT id, type, active
+           FROM categories
+           WHERE id = ?;`,
+          categoryId,
+        );
+
+        if (
+          !category ||
+          category.type !== 'expense' ||
+          category.active !== 1
+        ) {
+          throw new Error('Categoria de despesa inválida ou inativa.');
+        }
+      }
+
+      const result = await database.runAsync(
+        `INSERT INTO expenses (
+          description,
+          category_id,
+          recurrence_type
+        )
+        VALUES (?, ?, ?);`,
+        normalizedDescription,
+        categoryId,
+        recurrenceType,
+      );
+
+      expenseId = result.lastInsertRowId;
+
+      for (let index = 0; index < 12; index++) {
+        await database.runAsync(
+          `INSERT INTO expense_months (
+            expense_id,
+            year,
+            month,
+            amount_cents,
+            status,
+            paid_at
+          )
+          VALUES (?, ?, ?, ?, 'pending', NULL);`,
+          expenseId,
+          year,
+          index + 1,
+          amountsCents[index],
+        );
+      }
+    });
+
+    const expense = await this.findById(expenseId);
+
+    if (!expense) {
+      throw new Error('Não foi possível recuperar a despesa cadastrada.');
+    }
+
+    return expense;
+  },
+
   async findAll(includeInactive = false): Promise<Expense[]> {
     const database = await getDatabase();
 
