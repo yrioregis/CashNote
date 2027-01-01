@@ -1,3 +1,4 @@
+
 import type { Theme } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
@@ -9,22 +10,15 @@ import {
   SafeAreaView,
 } from 'react-native-safe-area-context';
 
-import { useColorScheme } from '@/components/useColorScheme';
 import { getDatabase } from '@/src/database';
-import { darkTheme, lightTheme } from '@/src/theme';
-import { AppThemeProvider } from '@/src/theme/ThemeContext';
+import { AppThemeProvider, useAppTheme, useThemePreference } from '@/src/theme/ThemeContext';
 
-export {
-  // Catch any errors thrown by the Layout component.
-  ErrorBoundary
-} from 'expo-router';
+export { ErrorBoundary } from 'expo-router';
 
 export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
   anchor: '(tabs)',
 };
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -46,35 +40,30 @@ export default function RootLayout() {
   const [databaseError, setDatabaseError] = useState<unknown>(null);
 
   useEffect(() => {
-  let mounted = true;
+    let mounted = true;
 
-  getDatabase()
-    .then(() => {
-      if (mounted) {
-        setDatabaseReady(true);
-      }
-    })
-    .catch((databaseInitializationError: unknown) => {
-      if (mounted) {
-        setDatabaseError(databaseInitializationError);
-      }
-    });
+    getDatabase()
+      .then(() => {
+        if (mounted) {
+          setDatabaseReady(true);
+        }
+      })
+      .catch((databaseInitializationError: unknown) => {
+        if (mounted) {
+          setDatabaseError(databaseInitializationError);
+        }
+      });
 
-  return () => {
-    mounted = false;
-  };
-}, []);
-
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
-  useEffect(() => {
-    if (error) throw error;
-  }, [error]);
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
-    if (loaded && databaseReady) {
-      SplashScreen.hideAsync();
+    if (error) {
+      throw error;
     }
-  }, [loaded, databaseReady]);
+  }, [error]);
 
   if (error) {
     throw error;
@@ -92,13 +81,25 @@ export default function RootLayout() {
 }
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
-  const appTheme = colorScheme === 'dark' ? darkTheme : lightTheme;
-  const baseTheme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
+  return (
+    <SafeAreaProvider>
+      <AppThemeProvider>
+        <ThemedNavigation />
+      </AppThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function ThemedNavigation() {
+  const appTheme = useAppTheme();
+  const { isThemeReady } = useThemePreference();
+
+  const baseTheme =
+    appTheme.mode === 'dark' ? DarkTheme : DefaultTheme;
 
   const navigationTheme: Theme = {
     ...baseTheme,
-    dark: colorScheme === 'dark',
+    dark: appTheme.mode === 'dark',
     colors: {
       ...baseTheme.colors,
       primary: appTheme.colors.primary,
@@ -110,30 +111,36 @@ function RootLayoutNav() {
     },
   };
 
-    return (
-    <SafeAreaProvider>
-      <AppThemeProvider>
-        <ThemeProvider value={navigationTheme}>
-          <SafeAreaView
-            edges={['top']}
-            style={{
-              flex: 1,
-              backgroundColor: navigationTheme.colors.background,
-            }}
-          >
-            <Stack>
-              <Stack.Screen
-                name="(tabs)"
-                options={{ headerShown: false }}
-              />
-              <Stack.Screen
-                name="modal"
-                options={{ presentation: 'modal' }}
-              />
-            </Stack>
-          </SafeAreaView>
-        </ThemeProvider>
-      </AppThemeProvider>
-    </SafeAreaProvider>
+  useEffect(() => {
+    if (isThemeReady) {
+      void SplashScreen.hideAsync();
+    }
+  }, [isThemeReady]);
+
+  if (!isThemeReady) {
+    return null;
+  }
+
+  return (
+    <ThemeProvider value={navigationTheme}>
+      <SafeAreaView
+        edges={['top']}
+        style={{
+          flex: 1,
+          backgroundColor: navigationTheme.colors.background,
+        }}
+      >
+        <Stack>
+          <Stack.Screen
+            name="(tabs)"
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="modal"
+            options={{ presentation: 'modal' }}
+          />
+        </Stack>
+      </SafeAreaView>
+    </ThemeProvider>
   );
 }

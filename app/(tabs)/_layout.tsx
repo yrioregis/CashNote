@@ -2,17 +2,21 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
-import { useColorScheme } from '@/components/useColorScheme';
-import Colors from '@/constants/Colors';
+import { useAppTheme } from '@/src/theme/ThemeContext';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const theme = useAppTheme();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: Colors[colorScheme].tint,
+        tabBarActiveTintColor: theme.colors.primary,
+        tabBarInactiveTintColor: theme.colors['on-surface-variant'],
+        tabBarStyle: {
+          backgroundColor: theme.colors.surface,
+          borderTopColor: theme.colors.outline,
+        },
       }}
     >
       <Tabs.Screen
@@ -24,7 +28,7 @@ export default function TabLayout() {
             <Ionicons
               name="home-outline"
               size={size}
-              color={typeof color === 'string' ? color : '#7B4400'}
+              color={typeof color === 'string' ? color : theme.colors.primary}
             />
           ),
         }}
@@ -39,7 +43,7 @@ export default function TabLayout() {
             <Ionicons
               name="pricetag-outline"
               size={size}
-              color={typeof color === 'string' ? color : '#7B4400'}
+              color={typeof color === 'string' ? color : theme.colors.primary}
             />
           ),
         }}
@@ -54,7 +58,7 @@ export default function TabLayout() {
             <Ionicons
               name="wallet-outline"
               size={size}
-              color={typeof color === 'string' ? color : '#7B4400'}
+              color={typeof color === 'string' ? color : theme.colors.primary}
             />
           ),
         }}
@@ -69,7 +73,22 @@ export default function TabLayout() {
             <Ionicons
               name="cash-outline"
               size={size}
-              color={typeof color === 'string' ? color : '#7B4400'}
+              color={typeof color === 'string' ? color : theme.colors.primary}
+            />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: 'Configurações',
+          tabBarLabel: 'Configurações',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="settings-outline"
+              size={size}
+              color={typeof color === 'string' ? color : theme.colors.primary}
             />
           ),
         }}

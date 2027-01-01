@@ -7,6 +7,8 @@ import { typography } from '@/src/constants/typography';
 
 export type ThemeMode = 'light' | 'dark';
 
+export type ThemePreference = 'light' | 'dark' | 'system';
+
 
 export type ColorPalette = {
   [Key in
