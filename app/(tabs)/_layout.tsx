@@ -30,7 +30,6 @@ export default function TabLayout() {
         }}
       />
 
-      
       <Tabs.Screen
         name="categories"
         options={{
@@ -61,6 +60,20 @@ export default function TabLayout() {
         }}
       />
 
+      <Tabs.Screen
+        name="income"
+        options={{
+          title: 'Proventos',
+          tabBarLabel: 'Proventos',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="cash-outline"
+              size={size}
+              color={typeof color === 'string' ? color : '#7B4400'}
+            />
+          ),
+        }}
+      />
     </Tabs>
   );
 }
