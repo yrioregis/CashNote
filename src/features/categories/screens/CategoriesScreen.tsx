@@ -180,16 +180,21 @@ export default function CategoriesScreen() {
           </Text>
         </View>
 
-        <Button
-          label="Adicionar"
-          icon="add"
-          variant="with-icon"
-          onPress={() => setShowForm(true)}
-          style={{ flexShrink: 0 }}
-        />
+        {!showForm && (
+          <Button
+            label="Adicionar"
+            icon="add"
+            variant="with-icon"
+            onPress={() => {
+              setEditingCategory(null);
+              setShowForm(true);
+            }}
+            style={{ flexShrink: 0 }}
+          />
+        )}
       </View>
 
-      {showForm && (
+      {showForm ? (
         <CategoryForm
           category={editingCategory ?? undefined}
           onCancel={() => {
@@ -199,28 +204,28 @@ export default function CategoriesScreen() {
           onSuccess={() => {
             setShowForm(false);
             setEditingCategory(null);
-            loadCategories();
+            void loadCategories();
           }}
         />
-      )}
+      ) : (
+        <>
+          <View style={styles.filters}>
+              <Button
+                label="Despesas"
+                appearance={selectedType === 'expense' ? 'primary' : 'secondary'}
+                onPress={() => setSelectedType('expense')}
+                style={styles.filterButton}
+              />
 
-      <View style={styles.filters}>
-        <Button
-          label="Despesas"
-          appearance={selectedType === 'expense' ? 'primary' : 'secondary'}
-          onPress={() => setSelectedType('expense')}
-          style={styles.filterButton}
-        />
+              <Button
+                label="Receitas"
+                appearance={selectedType === 'income' ? 'primary' : 'secondary'}
+                onPress={() => setSelectedType('income')}
+                style={styles.filterButton}
+              />
+            </View>
 
-        <Button
-          label="Receitas"
-          appearance={selectedType === 'income' ? 'primary' : 'secondary'}
-          onPress={() => setSelectedType('income')}
-          style={styles.filterButton}
-        />
-      </View>
-
-      {loading ? (
+          {loading ? (
         <View style={styles.centerContent}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
           <Text
@@ -284,7 +289,10 @@ export default function CategoriesScreen() {
             </View>
           }
         />
-      )}
+        )}
+        </>
+      )}     
+
     </View>
   );
 }
@@ -292,8 +300,9 @@ export default function CategoriesScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 24,
+    paddingBottom: 16,
   },
   header: {
     flexDirection: 'row',

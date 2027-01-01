@@ -1,22 +1,22 @@
 
 import { useState } from 'react';
 import {
-    ActivityIndicator,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
 import {
-    Button,
-    Card,
-    InputField,
-    SelectionButton,
+  Button,
+  InputField,
+  SelectionButton,
 } from '@/src/components/ui';
 import {
-    categoryRepository,
-    type Category,
-    type CategoryType,
+  categoryRepository,
+  type Category,
+  type CategoryType,
 } from '@/src/database/repositories/categoryRepository';
 import { useAppTheme } from '@/src/theme/ThemeContext';
 import { resolveFontFamily } from '@/src/theme/fontFamily';
@@ -76,28 +76,31 @@ export function CategoryForm({
   }
 
   return (
-    <Card style={styles.container}>
-      <View style={styles.header}>
-        <Text
-          style={[
-            styles.title,
-            { color: theme.colors['on-surface'] },
-          ]}
-        >
-          {isEditing ? 'Editar categoria' : 'Nova categoria'}
-        </Text>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
+      <Text
+        style={[
+          styles.title,
+          { color: theme.colors['on-background'] },
+        ]}
+      >
+        {isEditing ? 'Editar categoria' : 'Nova categoria'}
+      </Text>
 
-        <Text
-          style={[
-            styles.subtitle,
-            { color: theme.colors['on-surface-variant'] },
-          ]}
-        >
-          {isEditing
-            ? 'Altere o nome da categoria.'
-            : 'Informe os dados da categoria.'}
-        </Text>
-      </View>
+      <Text
+        style={[
+          styles.subtitle,
+          { color: theme.colors['on-surface-variant'] },
+        ]}
+      >
+        {isEditing
+          ? 'Altere o nome da categoria.'
+          : 'Informe os dados da categoria.'}
+      </Text>
 
       <InputField
         label="Nome da categoria"
@@ -176,21 +179,22 @@ export function CategoryForm({
           size="small"
         />
       )}
-    </Card>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    gap: 20,
-    padding: 18,
+    flex: 1,
   },
-  header: {
-    gap: 4,
+  content: {
+    gap: 20,
+    paddingBottom: 24,
   },
   title: {
     fontFamily: resolveFontFamily('Outfit', 600),
-    fontSize: 20,
+    fontSize: 22,
+    lineHeight: 30,
   },
   subtitle: {
     fontFamily: resolveFontFamily('Commissioner', 400),

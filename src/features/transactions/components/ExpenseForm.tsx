@@ -11,6 +11,7 @@ import { Button, InputField, SelectionButton } from '@/src/components/ui';
 import { categoryRepository, type Category } from '@/src/database/repositories/categoryRepository';
 import {
     expenseRepository,
+    type ExpenseMonth,
     type ExpenseRecurrenceType,
 } from '@/src/database/repositories/expenseRepository';
 import { useAppTheme } from '@/src/theme/ThemeContext';
@@ -20,6 +21,7 @@ interface ExpenseFormProps {
   year: number;
   onSuccess: () => void;
   onCancel: () => void;
+  expense?: ExpenseMonth;
 }
 
 const months = [
@@ -53,20 +55,35 @@ function parseCurrencyToCents(value: string): number | null {
   return Number.isSafeInteger(cents) ? cents : null;
 }
 
+function formatCentsToInput(amountCents: number): string {
+  return (amountCents / 100).toFixed(2).replace('.', ',');
+}
+
 export function ExpenseForm({
   year,
   onSuccess,
   onCancel,
+  expense,
 }: ExpenseFormProps) {
   const theme = useAppTheme();
 
-  const [description, setDescription] = useState('');
+    const [description, setDescription] = useState(
+    expense?.description ?? '',
+  );
+
   const [categories, setCategories] = useState<Category[]>([]);
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+
+  const [categoryId, setCategoryId] = useState<number | null>(
+    expense?.categoryId ?? null,
+  );
+
   const [recurrenceType, setRecurrenceType] =
-    useState<ExpenseRecurrenceType>('fixed');
+    useState<ExpenseRecurrenceType>(
+      expense?.recurrenceType ?? 'fixed',
+    );
 
   const [fixedAmount, setFixedAmount] = useState('');
+
   const [monthlyAmounts, setMonthlyAmounts] = useState<
     Record<number, string>
   >({});
@@ -90,6 +107,47 @@ export function ExpenseForm({
     void loadCategories();
   }, []);
 
+    useEffect(() => {
+                
+        if (!expense) {
+        return;
+        }
+
+        const expenseId = expense?.expenseId;
+        async function loadMonthlyValues() {
+        try {
+            setError(null);
+
+            const result = await expenseRepository.findByYear(
+            expenseId,
+            year,
+            );
+
+            const values: Record<number, string> = {};
+
+            result.forEach((item) => {
+            values[item.month] = formatCentsToInput(item.amountCents);
+            });
+
+            setMonthlyAmounts(values);
+
+            if (result.length > 0) {
+            setFixedAmount(
+                formatCentsToInput(result[0].amountCents),
+            );
+            }
+        } catch (err) {
+            setError(
+            err instanceof Error
+                ? err.message
+                : 'Não foi possível carregar os valores mensais.',
+            );
+        }
+        }
+
+        void loadMonthlyValues();
+    }, [expense, year]);
+
   function updateMonthlyAmount(month: number, value: string) {
     setMonthlyAmounts((current) => ({
       ...current,
@@ -105,10 +163,10 @@ export function ExpenseForm({
 
     const amounts: number[] = [];
 
-    if (recurrenceType === 'fixed') {
+    if (recurrenceType === 'fixed' && !expense) {
       const cents = parseCurrencyToCents(fixedAmount);
 
-      if (cents === null || cents <= 0) {
+      if (cents === null || cents < 0) {
         setError('Informe um valor fixo válido.');
         return;
       }
@@ -116,11 +174,12 @@ export function ExpenseForm({
       amounts.push(...Array(12).fill(cents));
     } else {
       for (let month = 1; month <= 12; month += 1) {
-        const cents = parseCurrencyToCents(
-          monthlyAmounts[month] ?? '',
-        );
+        const inputValue = monthlyAmounts[month]?.trim() ?? '';
+        const cents = inputValue === ''
+        ? 0
+        : parseCurrencyToCents(inputValue);
 
-        if (cents === null || cents <= 0) {
+        if (cents === null || cents < 0) {
           setError(
             `Informe um valor válido para ${months[month - 1]}.`,
           );
@@ -135,13 +194,24 @@ export function ExpenseForm({
       setSaving(true);
       setError(null);
 
-      await expenseRepository.createWithMonthlyValues(
-        description.trim(),
-        recurrenceType,
-        categoryId,
-        year,
-        amounts,
+      if (expense) {
+        await expenseRepository.updateWithMonthlyValues(
+            expense.expenseId,
+            description.trim(),
+            recurrenceType,
+            categoryId,
+            year,
+            amounts,
         );
+        } else {
+        await expenseRepository.createWithMonthlyValues(
+            description.trim(),
+            recurrenceType,
+            categoryId,
+            year,
+            amounts,
+        );
+        }
 
         onSuccess();
 
@@ -172,7 +242,7 @@ export function ExpenseForm({
           },
         ]}
       >
-        Nova despesa
+        {expense ? 'Editar despesa' : 'Nova despesa'}
       </Text>
 
       <InputField
@@ -242,7 +312,7 @@ export function ExpenseForm({
         </View>
       </View>
 
-      {recurrenceType === 'fixed' ? (
+      {recurrenceType === 'fixed' && !expense ? (
         <InputField
           label="Valor mensal"
           variant="currency"
@@ -297,7 +367,7 @@ export function ExpenseForm({
         />
 
         <Button
-          label="Salvar despesa"
+          label={expense ? 'Salvar alterações' : 'Salvar despesa'}
           onPress={() => void handleSave()}
           loading={saving}
           disabled={loadingCategories}

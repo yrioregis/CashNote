@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { Button, Card } from '@/src/components/ui';
+import type { ExpenseMonth } from '@/src/database/repositories/expenseRepository';
 import { PeriodSelector } from '@/src/features/dashboard/components/PeriodSelector';
 import { ExpenseForm } from '@/src/features/transactions/components/ExpenseForm';
 import { ExpenseListItem } from '@/src/features/transactions/components/ExpenseListItem';
@@ -25,6 +26,8 @@ export default function ExpensesScreen() {
   const [year, setYear] = useState(today.getFullYear());
 
   const [showForm, setShowForm] = useState(false);
+  const [selectedExpense, setSelectedExpense] =
+  useState<ExpenseMonth | null>(null);
 
   const { expenses, loading, error, refresh } = useExpenses(year, month);
 
@@ -75,24 +78,34 @@ export default function ExpensesScreen() {
           </Text>
         </View>
 
-        <Button
-            label="Adicionar"
-            icon="add"
-            variant="with-icon"
-            onPress={() => setShowForm(true)}
+        {!showForm && (
+            <Button
+                label="Adicionar"
+                icon="add"
+                variant="with-icon"
+                onPress={() => {
+                setSelectedExpense(null);
+                setShowForm(true);
+                }}
             />
+            )}
       </View>
 
         {showForm ? (
-        <ExpenseForm
-            year={year}
-            onSuccess={() => {
-            setShowForm(false);
-            void refresh();
-            }}
-            onCancel={() => setShowForm(false)}
-        />
-        ) : (
+            <ExpenseForm
+                year={year}
+                expense={selectedExpense ?? undefined}
+                onSuccess={() => {
+                setShowForm(false);
+                setSelectedExpense(null);
+                void refresh();
+                }}
+                onCancel={() => {
+                setShowForm(false);
+                setSelectedExpense(null);
+                }}
+            />
+            ) : (
         <>
             <PeriodSelector
             month={month}
@@ -198,7 +211,10 @@ export default function ExpensesScreen() {
                 renderItem={({ item }) => (
                 <ExpenseListItem
                     expense={item}
-                    onPress={() => {}}
+                    onPress={() => {
+                        setSelectedExpense(item);
+                        setShowForm(true);
+                    }}
                 />
                 )}
                 contentContainerStyle={styles.list}
@@ -214,9 +230,11 @@ export default function ExpensesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingTop: 24,
+    paddingBottom: 16,
     gap: 20,
-  },
+    },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

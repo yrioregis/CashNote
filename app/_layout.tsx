@@ -4,6 +4,10 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import 'react-native-reanimated';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import { getDatabase } from '@/src/database';
@@ -106,14 +110,30 @@ function RootLayoutNav() {
     },
   };
 
-  return (
-    <AppThemeProvider>
-      <ThemeProvider value={navigationTheme}>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-        </Stack>
-      </ThemeProvider>
-    </AppThemeProvider>
+    return (
+    <SafeAreaProvider>
+      <AppThemeProvider>
+        <ThemeProvider value={navigationTheme}>
+          <SafeAreaView
+            edges={['top']}
+            style={{
+              flex: 1,
+              backgroundColor: navigationTheme.colors.background,
+            }}
+          >
+            <Stack>
+              <Stack.Screen
+                name="(tabs)"
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="modal"
+                options={{ presentation: 'modal' }}
+              />
+            </Stack>
+          </SafeAreaView>
+        </ThemeProvider>
+      </AppThemeProvider>
+    </SafeAreaProvider>
   );
 }

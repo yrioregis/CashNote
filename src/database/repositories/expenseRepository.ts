@@ -426,38 +426,180 @@ async saveMonthlyValue(
   );
 },
 
-async findByPeriod(
-  year: number,
-  month: number,
-): Promise<ExpenseMonth[]> {
-  validatePeriod(year, month);
+  async findByPeriod(
+    year: number,
+    month: number,
+  ): Promise<ExpenseMonth[]> {
+    validatePeriod(year, month);
 
-  const database = await getDatabase();
+    const database = await getDatabase();
 
-  const rows = await database.getAllAsync<ExpenseMonthRow>(
-    `SELECT
-      em.id,
-      em.expense_id,
-      e.description,
-      e.category_id,
-      e.recurrence_type,
-      e.active AS expense_active,
-      e.deactivated_at,
-      em.year,
-      em.month,
-      em.amount_cents,
-      em.status,
-      em.paid_at
-    FROM expense_months em
-    INNER JOIN expenses e ON e.id = em.expense_id
-    WHERE em.year = ? AND em.month = ?
-    ORDER BY e.description COLLATE NOCASE;`,
-    year,
-    month,
-  );
+    const rows = await database.getAllAsync<ExpenseMonthRow>(
+      `SELECT
+        em.id,
+        em.expense_id,
+        e.description,
+        e.category_id,
+        e.recurrence_type,
+        e.active AS expense_active,
+        e.deactivated_at,
+        em.year,
+        em.month,
+        em.amount_cents,
+        em.status,
+        em.paid_at
+      FROM expense_months em
+      INNER JOIN expenses e ON e.id = em.expense_id
+      WHERE em.year = ? AND em.month = ?
+      ORDER BY e.description COLLATE NOCASE;`,
+      year,
+      month,
+    );
 
-  return rows.map(mapExpenseMonth);
-},
+    return rows.map(mapExpenseMonth);
+  },
+
+  async findByYear(
+    expenseId: number,
+    year: number,
+  ): Promise<ExpenseMonth[]> {
+    validateExpenseId(expenseId);
+    validatePeriod(year, 1);
+
+    const database = await getDatabase();
+
+    const rows = await database.getAllAsync<ExpenseMonthRow>(
+      `SELECT
+        em.id,
+        em.expense_id,
+        e.description,
+        e.category_id,
+        e.recurrence_type,
+        e.active AS expense_active,
+        e.deactivated_at,
+        em.year,
+        em.month,
+        em.amount_cents,
+        em.status,
+        em.paid_at
+      FROM expense_months em
+      INNER JOIN expenses e ON e.id = em.expense_id
+      WHERE em.expense_id = ?
+        AND em.year = ?
+      ORDER BY em.month;`,
+      expenseId,
+      year,
+    );
+
+    return rows.map(mapExpenseMonth);
+  },
+
+  async updateWithMonthlyValues(
+    expenseId: number,
+    description: string,
+    recurrenceType: ExpenseRecurrenceType,
+    categoryId: number | null,
+    year: number,
+    amountsCents: number[],
+  ): Promise<Expense> {
+    validateExpenseId(expenseId);
+
+    const normalizedDescription = validateDescription(description);
+    validateRecurrenceType(recurrenceType);
+    validatePeriod(year, 1);
+
+    if (amountsCents.length !== 12) {
+      throw new Error('É necessário informar os valores dos 12 meses.');
+    }
+
+    amountsCents.forEach((amount) => validateAmount(amount));
+
+    if (
+      categoryId !== null &&
+      (!Number.isInteger(categoryId) || categoryId <= 0)
+    ) {
+      throw new Error('Identificador de categoria inválido.');
+    }
+
+    const database = await getDatabase();
+
+    await database.withTransactionAsync(async () => {
+      const currentExpense = await database.getFirstAsync<{
+        id: number;
+      }>(
+        `SELECT id FROM expenses WHERE id = ?;`,
+        expenseId,
+      );
+
+      if (!currentExpense) {
+        throw new Error('Despesa não encontrada.');
+      }
+
+      if (categoryId !== null) {
+        const category = await database.getFirstAsync<{
+          id: number;
+          type: string;
+          active: number;
+        }>(
+          `SELECT id, type, active
+           FROM categories
+           WHERE id = ?;`,
+          categoryId,
+        );
+
+        if (
+          !category ||
+          category.type !== 'expense' ||
+          category.active !== 1
+        ) {
+          throw new Error('Categoria de despesa inválida ou inativa.');
+        }
+      }
+
+      await database.runAsync(
+        `UPDATE expenses
+         SET description = ?,
+             category_id = ?,
+             recurrence_type = ?,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?;`,
+        normalizedDescription,
+        categoryId,
+        recurrenceType,
+        expenseId,
+      );
+
+      for (let index = 0; index < 12; index += 1) {
+        await database.runAsync(
+          `INSERT INTO expense_months (
+            expense_id,
+            year,
+            month,
+            amount_cents,
+            status,
+            paid_at
+          )
+          VALUES (?, ?, ?, ?, 'pending', NULL)
+          ON CONFLICT (expense_id, year, month)
+          DO UPDATE SET
+            amount_cents = excluded.amount_cents,
+            updated_at = CURRENT_TIMESTAMP;`,
+          expenseId,
+          year,
+          index + 1,
+          amountsCents[index],
+        );
+      }
+    });
+
+    const expense = await this.findById(expenseId);
+
+    if (!expense) {
+      throw new Error('Não foi possível recuperar a despesa atualizada.');
+    }
+
+    return expense;
+  },
 
 async setMonthlyStatus(
   expenseId: number,
