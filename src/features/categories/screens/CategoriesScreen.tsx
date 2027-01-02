@@ -2,14 +2,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   StyleSheet,
   Text,
-  View
+  View,
 } from 'react-native';
 
 import { Button, Card, StatusBadge } from '@/src/components/ui';
+import { ConfirmDialog } from '@/src/components/ui/ConfirmDialog';
 import {
   categoryRepository,
   type Category,
@@ -29,12 +29,18 @@ export default function CategoriesScreen() {
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
 
+  const [categoryToToggle, setCategoryToToggle] = useState<Category | null>(null);
+  const [dialogError, setDialogError] = useState<string | null>(null);
+  const [dialogLoading, setDialogLoading] = useState(false);
+
   const loadCategories = useCallback(async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const result = await categoryRepository.findAllIncludingInactive(selectedType);
+      const result =
+        await categoryRepository.findAllIncludingInactive(selectedType);
+
       setCategories(result);
     } catch (err) {
       setError(
@@ -48,14 +54,56 @@ export default function CategoriesScreen() {
   }, [selectedType]);
 
   useEffect(() => {
-    loadCategories();
+    void loadCategories();
   }, [loadCategories]);
+
+  function handleToggleCategory(category: Category) {
+    setDialogError(null);
+    setCategoryToToggle(category);
+  }
+
+  async function confirmToggleCategory() {
+    if (!categoryToToggle || dialogLoading) {
+      return;
+    }
+
+    const category = categoryToToggle;
+    const nextActive = !category.active;
+
+    setDialogLoading(true);
+
+    try {
+      await categoryRepository.setActive(category.id, nextActive);
+
+      setCategoryToToggle(null);
+
+      await loadCategories();
+    } catch (err) {
+      setCategoryToToggle(null);
+
+      setDialogError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível atualizar a categoria.',
+      );
+    } finally {
+      setDialogLoading(false);
+    }
+  }
+
+  function closeDialog() {
+    if (dialogLoading) {
+      return;
+    }
+
+    setCategoryToToggle(null);
+    setDialogError(null);
+  }
 
   function renderCategory({ item }: { item: Category }) {
     return (
       <Card style={styles.categoryCard}>
         <View style={styles.categoryContent}>
-          {/* Ícone da categoria */}
           <View
             style={[
               styles.categoryIcon,
@@ -72,7 +120,6 @@ export default function CategoriesScreen() {
             </Text>
           </View>
 
-          {/* Nome e badges */}
           <View style={styles.categoryInfo}>
             <Text
               numberOfLines={1}
@@ -98,7 +145,6 @@ export default function CategoriesScreen() {
             </View>
           </View>
 
-          {/* Ações na extremidade direita */}
           <View style={styles.categoryActions}>
             <Button
               variant="icon"
@@ -129,44 +175,6 @@ export default function CategoriesScreen() {
       </Card>
     );
   }
-
-  function handleToggleCategory(category: Category) {
-  const nextActive = !category.active;
-
-  Alert.alert(
-    nextActive ? 'Reativar categoria' : 'Desativar categoria',
-    nextActive
-      ? `Deseja reativar "${category.name}"?`
-      : `Deseja desativar "${category.name}"?`,
-    [
-      {
-        text: 'Cancelar',
-        style: 'cancel',
-      },
-      {
-        text: nextActive ? 'Reativar' : 'Desativar',
-        style: nextActive ? 'default' : 'destructive',
-        onPress: async () => {
-          try {
-            await categoryRepository.setActive(
-              category.id,
-              nextActive,
-            );
-
-            await loadCategories();
-          } catch (err) {
-            Alert.alert(
-              'Erro',
-              err instanceof Error
-                ? err.message
-                : 'Não foi possível atualizar a categoria.',
-            );
-          }
-        },
-      },
-    ],
-  );
-}
 
   return (
     <View
@@ -226,71 +234,27 @@ export default function CategoriesScreen() {
       ) : (
         <>
           <View style={styles.filters}>
-              <Button
-                label="Despesas"
-                appearance={selectedType === 'expense' ? 'primary' : 'secondary'}
-                onPress={() => setSelectedType('expense')}
-                style={styles.filterButton}
-              />
+            <Button
+              label="Despesas"
+              appearance={selectedType === 'expense' ? 'primary' : 'secondary'}
+              onPress={() => setSelectedType('expense')}
+              style={styles.filterButton}
+            />
 
-              <Button
-                label="Receitas"
-                appearance={selectedType === 'income' ? 'primary' : 'secondary'}
-                onPress={() => setSelectedType('income')}
-                style={styles.filterButton}
-              />
-            </View>
+            <Button
+              label="Receitas"
+              appearance={selectedType === 'income' ? 'primary' : 'secondary'}
+              onPress={() => setSelectedType('income')}
+              style={styles.filterButton}
+            />
+          </View>
 
           {loading ? (
-        <View style={styles.centerContent}>
-          <ActivityIndicator size="large" color={theme.colors.primary} />
-          <Text
-            style={[
-              styles.feedbackText,
-              { color: theme.colors['on-surface-variant'] },
-            ]}
-          >
-            Carregando categorias...
-          </Text>
-        </View>
-      ) : error ? (
-        <View style={styles.centerContent}>
-          <Text
-            style={[
-              styles.feedbackText,
-              { color: theme.colors.error },
-            ]}
-          >
-            {error}
-          </Text>
-
-          <Button
-            label="Tentar novamente"
-            icon="refresh"
-            variant="with-icon"
-            onPress={loadCategories}
-          />
-        </View>
-      ) : (
-        <FlatList
-          data={categories}
-          keyExtractor={(item) => String(item.id)}
-          renderItem={renderCategory}
-          contentContainerStyle={[
-            styles.listContent,
-            categories.length === 0 && styles.emptyList,
-          ]}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
             <View style={styles.centerContent}>
-              <Text
-                style={[
-                  styles.emptyTitle,
-                  { color: theme.colors['on-surface'] },
-                ]}
-              >
-                Nenhuma categoria cadastrada
-              </Text>
+              <ActivityIndicator
+                size="large"
+                color={theme.colors.primary}
+              />
 
               <Text
                 style={[
@@ -298,17 +262,102 @@ export default function CategoriesScreen() {
                   { color: theme.colors['on-surface-variant'] },
                 ]}
               >
-                As categorias de{' '}
-                {selectedType === 'expense' ? 'despesas' : 'receitas'} aparecerão
-                aqui.
+                Carregando categorias...
               </Text>
             </View>
-          }
-        />
-        )}
-        </>
-      )}     
+          ) : error ? (
+            <View style={styles.centerContent}>
+              <Text
+                style={[
+                  styles.feedbackText,
+                  { color: theme.colors.error },
+                ]}
+              >
+                {error}
+              </Text>
 
+              <Button
+                label="Tentar novamente"
+                icon="refresh"
+                variant="with-icon"
+                onPress={() => void loadCategories()}
+              />
+            </View>
+          ) : (
+            <FlatList
+              data={categories}
+              keyExtractor={(item) => String(item.id)}
+              renderItem={renderCategory}
+              contentContainerStyle={[
+                styles.listContent,
+                categories.length === 0 && styles.emptyList,
+              ]}
+              showsVerticalScrollIndicator={false}
+              ListEmptyComponent={
+                <View style={styles.centerContent}>
+                  <Text
+                    style={[
+                      styles.emptyTitle,
+                      { color: theme.colors['on-surface'] },
+                    ]}
+                  >
+                    Nenhuma categoria cadastrada
+                  </Text>
+
+                  <Text
+                    style={[
+                      styles.feedbackText,
+                      { color: theme.colors['on-surface-variant'] },
+                    ]}
+                  >
+                    As categorias de{' '}
+                    {selectedType === 'expense' ? 'despesas' : 'receitas'}{' '}
+                    aparecerão aqui.
+                  </Text>
+                </View>
+              }
+            />
+          )}
+        </>
+      )}
+
+      <ConfirmDialog
+        visible={!!categoryToToggle || !!dialogError}
+        title={
+          dialogError
+            ? 'Não foi possível concluir'
+            : categoryToToggle?.active
+              ? 'Desativar categoria?'
+              : 'Reativar categoria?'
+        }
+        message={
+          dialogError
+            ? dialogError
+            : categoryToToggle?.active
+              ? `A categoria "${categoryToToggle.name}" ficará inativa e não poderá ser selecionada em novos cadastros. Os registros anteriores serão preservados.`
+              : `Deseja reativar a categoria "${categoryToToggle?.name}"?`
+        }
+        confirmLabel={
+          dialogError
+            ? 'Entendi'
+            : categoryToToggle?.active
+              ? 'Desativar'
+              : 'Reativar'
+        }
+        cancelLabel={dialogError ? '' : 'Cancelar'}
+        variant={
+          categoryToToggle?.active && !dialogError
+            ? 'danger'
+            : 'default'
+        }
+        loading={dialogLoading}
+        onConfirm={
+          dialogError
+            ? () => setDialogError(null)
+            : confirmToggleCategory
+        }
+        onCancel={closeDialog}
+      />
     </View>
   );
 }
@@ -359,13 +408,11 @@ const styles = StyleSheet.create({
   categoryCard: {
     padding: 12,
   },
-
   categoryContent: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-
   categoryIcon: {
     width: 48,
     height: 48,
@@ -374,31 +421,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-
   categoryIconText: {
     fontSize: 25,
     fontFamily: resolveFontFamily('Outfit', 600),
   },
-
   categoryInfo: {
     flex: 1,
     minWidth: 0,
     justifyContent: 'center',
     gap: 7,
   },
-
   categoryName: {
     fontFamily: resolveFontFamily('Commissioner', 600),
     fontSize: 15,
     lineHeight: 20,
   },
-
   categoryBadges: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-
   categoryActions: {
     flexShrink: 0,
     alignItems: 'center',

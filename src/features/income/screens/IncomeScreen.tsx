@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,6 +9,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/src/components/ui';
+import { ConfirmDialog } from '@/src/components/ui/ConfirmDialog';
 import {
   incomeRepository,
   type ExtraIncome,
@@ -46,6 +46,11 @@ export function IncomeScreen() {
     useState<MonthlySalary | null>(null);
   const [editingExtra, setEditingExtra] =
     useState<ExtraIncome | undefined>(undefined);
+
+  const [extraToDelete, setExtraToDelete] =
+    useState<ExtraIncome | null>(null);
+  const [dialogError, setDialogError] = useState<string | null>(null);
+  const [deletingExtra, setDeletingExtra] = useState(false);
 
   const {
     settings,
@@ -110,33 +115,44 @@ export function IncomeScreen() {
     setActiveForm('extra');
   }
 
-  async function handleDeleteExtra(income: ExtraIncome) {
-  Alert.alert(
-    'Excluir provento',
-    `Deseja realmente excluir "${income.description}"? Essa ação não poderá ser desfeita.`,
-    [
-      {
-        text: 'Cancelar',
-        style: 'cancel',
-      },
-      {
-        text: 'Excluir',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await incomeRepository.deleteExtra(income.id);
-            await refresh();
-          } catch {
-            Alert.alert(
-              'Erro',
-              'Não foi possível excluir o provento. Tente novamente.',
-            );
-          }
-        },
-      },
-    ],
-  );
-}
+  function handleDeleteExtra(income: ExtraIncome) {
+    setDialogError(null);
+    setExtraToDelete(income);
+  }
+
+  async function confirmDeleteExtra() {
+    if (!extraToDelete || deletingExtra) {
+      return;
+    }
+
+    const income = extraToDelete;
+
+    try {
+      setDeletingExtra(true);
+
+      await incomeRepository.deleteExtra(income.id);
+
+      setExtraToDelete(null);
+
+      await refresh();
+    } catch {
+      setExtraToDelete(null);
+      setDialogError(
+        'Não foi possível excluir o provento. Tente novamente.',
+      );
+    } finally {
+      setDeletingExtra(false);
+    }
+  }
+
+  function closeDeleteDialog() {
+    if (deletingExtra) {
+      return;
+    }
+
+    setExtraToDelete(null);
+    setDialogError(null);
+  }
 
   function handleCancelForm() {
     setActiveForm(null);
@@ -483,7 +499,7 @@ export function IncomeScreen() {
                         income={income}
                         onPress={() => handleOpenExtraForm(income)}
                         onDelete={() => handleDeleteExtra(income)}
-                        />
+                      />
                     ))}
                   </View>
                 )}
@@ -492,6 +508,30 @@ export function IncomeScreen() {
           )}
         </ScrollView>
       )}
+
+      <ConfirmDialog
+        visible={!!extraToDelete || !!dialogError}
+        title={
+          dialogError
+            ? 'Não foi possível excluir'
+            : 'Excluir provento?'
+        }
+        message={
+          dialogError
+            ? dialogError
+            : `Deseja realmente excluir "${extraToDelete?.description}"? Essa ação não poderá ser desfeita.`
+        }
+        confirmLabel={dialogError ? 'Entendi' : 'Excluir'}
+        cancelLabel={dialogError ? '' : 'Cancelar'}
+        variant={dialogError ? 'default' : 'danger'}
+        loading={deletingExtra}
+        onConfirm={
+          dialogError
+            ? () => setDialogError(null)
+            : confirmDeleteExtra
+        }
+        onCancel={closeDeleteDialog}
+      />
     </View>
   );
 }
@@ -511,7 +551,7 @@ const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 24,
   },
-    headerText: {
+  headerText: {
     flex: 1,
     flexShrink: 1,
     gap: 4,
