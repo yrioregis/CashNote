@@ -157,23 +157,25 @@ export function IncomeScreen() {
       ]}
     >
       <View style={styles.header}>
-        <Text
-          style={[
-            styles.title,
-            { color: theme.colors['on-background'] },
-          ]}
-        >
-          Proventos
-        </Text>
+        <View style={styles.headerText}>
+          <Text
+            style={[
+              styles.title,
+              { color: theme.colors['on-background'] },
+            ]}
+          >
+            Proventos
+          </Text>
 
-        <Text
-          style={[
-            styles.subtitle,
-            { color: theme.colors['on-surface-variant'] },
-          ]}
-        >
-          Gerencie seu salário e outros recebimentos.
-        </Text>
+          <Text
+            style={[
+              styles.subtitle,
+              { color: theme.colors['on-surface-variant'] },
+            ]}
+          >
+            Gerencie seu salário e outros recebimentos.
+          </Text>
+        </View>
       </View>
 
       {activeForm === 'settings' ? (
@@ -503,6 +505,15 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 24,
+  },
+    headerText: {
+    flex: 1,
+    flexShrink: 1,
     gap: 4,
   },
   title: {

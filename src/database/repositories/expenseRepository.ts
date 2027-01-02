@@ -29,6 +29,7 @@ export interface ExpenseMonth {
   amountCents: number;
   status: ExpenseMonthStatus;
   paidAt: string | null;
+  dueDay: number | null;
 }
 
 interface ExpenseMonthRow {
@@ -44,6 +45,7 @@ interface ExpenseMonthRow {
   amount_cents: number;
   status: ExpenseMonthStatus;
   paid_at: string | null;
+  due_day: number | null;
 }
 
 interface ExpenseRow {
@@ -73,6 +75,16 @@ function mapExpense(row: ExpenseRow): Expense {
 function validateExpenseId(id: number): void {
   if (!Number.isInteger(id) || id <= 0) {
     throw new Error('Identificador de despesa inválido.');
+  }
+}
+
+function validateDueDay(dueDay: number | null): void {
+  if (dueDay === null) {
+    return;
+  }
+
+  if (!Number.isInteger(dueDay) || dueDay < 1 || dueDay > 31) {
+    throw new Error('O dia do vencimento deve estar entre 1 e 31.');
   }
 }
 
@@ -124,6 +136,7 @@ function mapExpenseMonth(row: ExpenseMonthRow): ExpenseMonth {
     amountCents: row.amount_cents,
     status: row.status,
     paidAt: row.paid_at,
+    dueDay: row.due_day,
   };
 }
 
@@ -192,10 +205,12 @@ export const expenseRepository = {
     categoryId: number | null,
     year: number,
     amountsCents: number[],
+    dueDay: number | null = null,
   ): Promise<Expense> {
     const normalizedDescription = validateDescription(description);
     validateRecurrenceType(recurrenceType);
     validatePeriod(year, 1);
+    validateDueDay(dueDay);
 
     if (amountsCents.length !== 12) {
       throw new Error('É necessário informar os valores dos 12 meses.');
@@ -224,7 +239,7 @@ export const expenseRepository = {
           `SELECT id, type, active
            FROM categories
            WHERE id = ?;`,
-          categoryId,
+          categoryId
         );
 
         if (
@@ -258,13 +273,15 @@ export const expenseRepository = {
             month,
             amount_cents,
             status,
-            paid_at
+            paid_at,
+            due_day
           )
-          VALUES (?, ?, ?, ?, 'pending', NULL);`,
+          VALUES (?, ?, ?, ?, 'pending', NULL, ?);`,
           expenseId,
           year,
           index + 1,
           amountsCents[index],
+          dueDay
         );
       }
     });
@@ -389,42 +406,43 @@ export const expenseRepository = {
     }
   },
 
-async saveMonthlyValue(
-  expenseId: number,
-  year: number,
-  month: number,
-  amountCents: number,
-): Promise<void> {
-  validateExpenseId(expenseId);
-  validatePeriod(year, month);
-  validateAmount(amountCents);
+  async saveMonthlyValue(
+    expenseId: number,
+    year: number,
+    month: number,
+    amountCents: number,
+  ): Promise<void> {
+    validateExpenseId(expenseId);
+    validatePeriod(year, month);
+    validateAmount(amountCents);
 
-  const database = await getDatabase();
+    const database = await getDatabase();
 
-  const expense = await this.findById(expenseId);
+    const expense = await this.findById(expenseId);
 
-  if (!expense) {
-    throw new Error('Despesa não encontrada.');
-  }
+    if (!expense) {
+      throw new Error('Despesa não encontrada.');
+    }
 
-  await database.runAsync(
-    `INSERT INTO expense_months (
-      expense_id,
+    await database.runAsync(
+      `INSERT INTO expense_months (
+        expense_id,
+        year,
+        month,
+        amount_cents,
+        due_day
+      )
+      VALUES (?, ?, ?, ?, NULL)
+      ON CONFLICT (expense_id, year, month)
+      DO UPDATE SET
+        amount_cents = excluded.amount_cents,
+        updated_at = CURRENT_TIMESTAMP;`,
+      expenseId,
       year,
       month,
-      amount_cents
-    )
-    VALUES (?, ?, ?, ?)
-    ON CONFLICT (expense_id, year, month)
-    DO UPDATE SET
-      amount_cents = excluded.amount_cents,
-      updated_at = CURRENT_TIMESTAMP;`,
-    expenseId,
-    year,
-    month,
-    amountCents,
-  );
-},
+      amountCents,
+    );
+  },
 
   async findByPeriod(
     year: number,
@@ -447,7 +465,8 @@ async saveMonthlyValue(
         em.month,
         em.amount_cents,
         em.status,
-        em.paid_at
+        em.paid_at,
+        em.due_day
       FROM expense_months em
       INNER JOIN expenses e ON e.id = em.expense_id
       WHERE em.year = ? AND em.month = ?
@@ -481,7 +500,8 @@ async saveMonthlyValue(
         em.month,
         em.amount_cents,
         em.status,
-        em.paid_at
+        em.paid_at,
+        em.due_day
       FROM expense_months em
       INNER JOIN expenses e ON e.id = em.expense_id
       WHERE em.expense_id = ?
@@ -501,12 +521,14 @@ async saveMonthlyValue(
     categoryId: number | null,
     year: number,
     amountsCents: number[],
+    dueDay: number | null = null,
   ): Promise<Expense> {
-    validateExpenseId(expenseId);
 
+    validateExpenseId(expenseId);
     const normalizedDescription = validateDescription(description);
     validateRecurrenceType(recurrenceType);
     validatePeriod(year, 1);
+    validateDueDay(dueDay);
 
     if (amountsCents.length !== 12) {
       throw new Error('É necessário informar os valores dos 12 meses.');
@@ -577,17 +599,20 @@ async saveMonthlyValue(
             month,
             amount_cents,
             status,
-            paid_at
+            paid_at,
+            due_day
           )
-          VALUES (?, ?, ?, ?, 'pending', NULL)
+          VALUES (?, ?, ?, ?, 'pending', NULL, ?)
           ON CONFLICT (expense_id, year, month)
           DO UPDATE SET
             amount_cents = excluded.amount_cents,
-            updated_at = CURRENT_TIMESTAMP;`,
+            updated_at = CURRENT_TIMESTAMP,
+            due_day = excluded.due_day;`,
           expenseId,
           year,
           index + 1,
           amountsCents[index],
+          dueDay
         );
       }
     });
@@ -670,7 +695,8 @@ async copyActiveExpensesToYear(
         month,
         amount_cents,
         status,
-        paid_at
+        paid_at,
+        due_day
       )
       SELECT
         em.expense_id,
@@ -678,7 +704,8 @@ async copyActiveExpensesToYear(
         em.month,
         em.amount_cents,
         'pending',
-        NULL
+        NULL,
+        em.due_day
       FROM expense_months em
       INNER JOIN expenses e ON e.id = em.expense_id
       WHERE em.year = ?

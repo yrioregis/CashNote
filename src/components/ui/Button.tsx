@@ -21,6 +21,7 @@ interface ButtonProps {
   variant?: ButtonVariant;
   appearance?: ButtonAppearance;
   icon?: IoniconName;
+  iconSize?: number;
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
@@ -33,6 +34,7 @@ export function Button({
   variant = 'primary',
   appearance = 'primary',
   icon,
+  iconSize = 20,
   onPress,
   disabled = false,
   loading = false,
@@ -101,7 +103,7 @@ export function Button({
           {icon && (
             <Ionicons
               name={icon}
-              size={20}
+              size={iconSize}
               color={foregroundColor}
             />
           )}

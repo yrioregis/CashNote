@@ -19,29 +19,28 @@ export function SettingsScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text
-          style={[
-            styles.title,
-            {
-              color: theme.colors['on-background'],
-              fontFamily: resolveFontFamily('Outfit', 'Bold'),
-            },
-          ]}
-        >
-          Configurações
-        </Text>
+        <View style={styles.headerText}>
+          <Text
+            style={[
+              styles.title,
+              { color: theme.colors['on-background'] },
+            ]}
+          >
+            Configurações
+          </Text>
 
-        <Text
-          style={[
-            styles.subtitle,
-            {
-              color: theme.colors['on-surface-variant'],
-              fontFamily: resolveFontFamily('Commissioner', 'Regular'),
-            },
-          ]}
-        >
-          Personalize o aplicativo.
-        </Text>
+          <Text
+            style={[
+              styles.subtitle,
+              {
+                color: theme.colors['on-surface-variant'],
+                fontFamily: resolveFontFamily('Commissioner', 'Regular'),
+              },
+            ]}
+          >
+            Personalize o aplicativo.
+          </Text>
+        </View>
       </View>
 
       <View
@@ -82,13 +81,25 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 24,
+  },
+  headerText: {
+    flex: 1,
+    flexShrink: 1,
     gap: 4,
   },
   title: {
-    fontSize: 28,
+    fontFamily: resolveFontFamily('Outfit', 700),
+    fontSize: 26,
+    lineHeight: 32,
   },
   subtitle: {
-    fontSize: 14,
+    fontFamily: resolveFontFamily('Commissioner', 400),
+    fontSize: 13,
   },
   section: {
     padding: 16,

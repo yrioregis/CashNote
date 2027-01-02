@@ -9,7 +9,9 @@ import {
 
 import { Button } from '@/src/components/ui';
 import { BalanceCard } from '@/src/features/dashboard/components/BalanceCard';
+import { ExpenseCategoryBreakdown } from '@/src/features/dashboard/components/ExpenseCategoryBreakdown';
 import { ExpenseOverview } from '@/src/features/dashboard/components/ExpenseOverview';
+import { ExpenseTypeBreakdown } from '@/src/features/dashboard/components/ExpenseTypeBreakdown';
 import { FinancialMetricCard } from '@/src/features/dashboard/components/FinancialMetricCard';
 import { PeriodSelector } from '@/src/features/dashboard/components/PeriodSelector';
 import { useDashboard } from '@/src/features/dashboard/hooks/useDashboard';
@@ -208,6 +210,15 @@ export default function DashboardScreen() {
           pendingExpensesCents={summary.pendingExpensesCents}
         />
       </View>
+
+      <ExpenseTypeBreakdown
+        fixedCents={summary.expenseTypeBreakdown.fixedCents}
+        variableCents={summary.expenseTypeBreakdown.variableCents}
+      />
+
+      <ExpenseCategoryBreakdown
+        categories={summary.categoryBreakdown}
+      />
     </ScrollView>
   );
 }

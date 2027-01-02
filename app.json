@@ -35,7 +35,15 @@
           "backgroundColor": "#FBF9F3"
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#7B4400",
+          "defaultChannel": "despesas"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

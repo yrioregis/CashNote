@@ -4,7 +4,8 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  View,
+  TextInput,
+  View
 } from 'react-native';
 
 import { Button, InputField, SelectionButton } from '@/src/components/ui';
@@ -86,6 +87,10 @@ export function ExpenseForm({
 
   const [fixedAmount, setFixedAmount] = useState('');
 
+  const [dueDay, setDueDay] = useState(
+    expense?.dueDay != null ? String(expense.dueDay) : '',
+  );
+
   const [monthlyAmounts, setMonthlyAmounts] = useState<
     Record<number, string>
   >({});
@@ -115,7 +120,8 @@ export function ExpenseForm({
         return;
         }
 
-        const expenseId = expense?.expenseId;
+        const expenseId = expense.expenseId;
+        const expenseMonth = expense.month;
         async function loadMonthlyValues() {
         try {
             setError(null);
@@ -132,6 +138,16 @@ export function ExpenseForm({
             });
 
             setMonthlyAmounts(values);
+
+            const currentMonth = result.find(
+              (item) => item.month === expenseMonth,
+            );
+
+            setDueDay(
+              currentMonth?.dueDay != null
+                ? String(currentMonth.dueDay)
+                : '',
+            );
 
             if (result.length > 0) {
             setFixedAmount(
@@ -194,6 +210,21 @@ export function ExpenseForm({
       return;
     }
 
+    const normalizedDueDay = dueDay.trim();
+
+    const parsedDueDay =
+      normalizedDueDay === '' ? null : Number(normalizedDueDay);
+
+    if (
+      parsedDueDay !== null &&
+      (!Number.isInteger(parsedDueDay) ||
+        parsedDueDay < 1 ||
+        parsedDueDay > 31)
+    ) {
+      setError('O dia do vencimento deve estar entre 1 e 31.');
+      return;
+    }
+
     const amounts: number[] = [];
 
     if (recurrenceType === 'fixed' && !expense) {
@@ -235,6 +266,7 @@ export function ExpenseForm({
             categoryId,
             year,
             amounts,
+            parsedDueDay,
         );
         } else {
         await expenseRepository.createWithMonthlyValues(
@@ -243,6 +275,7 @@ export function ExpenseForm({
             categoryId,
             year,
             amounts,
+            parsedDueDay
         );
         }
 
@@ -343,6 +376,45 @@ export function ExpenseForm({
             onPress={() => setRecurrenceType('variable')}
           />
         </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text
+          style={[
+            styles.sectionTitle,
+            { color: theme.colors['on-surface'] },
+          ]}
+        >
+          Dia do vencimento
+        </Text>
+
+        <TextInput
+          style={[
+            styles.dueDayInput,
+            {
+              color: theme.colors['on-surface'],
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors['outline'],
+            },
+          ]}
+          value={dueDay}
+          onChangeText={(value) =>
+            setDueDay(value.replace(/[^0-9]/g, '').slice(0, 2))
+          }
+          placeholder="Ex.: 10"
+          placeholderTextColor={theme.colors['on-surface-variant']}
+          keyboardType="number-pad"
+          maxLength={2}
+        />
+
+        <Text
+          style={{
+            color: theme.colors['on-surface-variant'],
+            fontSize: 12,
+          }}
+        >
+          Informe um dia entre 1 e 31. Deixe vazio se não houver vencimento definido.
+        </Text>
       </View>
 
       {recurrenceType === 'fixed' && !expense ? (
@@ -467,5 +539,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     gap: 12,
+  },
+  dueDayInput: {
+    height: 48,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    fontSize: 16,
+    fontFamily: resolveFontFamily('Commissioner', 400),
   },
 });

@@ -55,19 +55,28 @@ export default function CategoriesScreen() {
     return (
       <Card style={styles.categoryCard}>
         <View style={styles.categoryContent}>
+          {/* Ícone da categoria */}
           <View
             style={[
               styles.categoryIcon,
               { backgroundColor: theme.colors['primary-container'] },
             ]}
           >
-            <Text style={{ color: theme.colors['on-primary-container'] }}>
+            <Text
+              style={[
+                styles.categoryIconText,
+                { color: theme.colors['on-primary-container'] },
+              ]}
+            >
               {item.type === 'expense' ? '−' : '+'}
             </Text>
           </View>
 
+          {/* Nome e badges */}
           <View style={styles.categoryInfo}>
             <Text
+              numberOfLines={1}
+              ellipsizeMode="tail"
               style={[
                 styles.categoryName,
                 { color: theme.colors['on-surface'] },
@@ -76,39 +85,46 @@ export default function CategoriesScreen() {
               {item.name}
             </Text>
 
-            <StatusBadge
-              label={item.type === 'expense' ? 'Despesa' : 'Receita'}
-              variant={item.type === 'expense' ? 'warning' : 'success'}
-            />
+            <View style={styles.categoryBadges}>
+              <StatusBadge
+                label={item.type === 'expense' ? 'Despesa' : 'Receita'}
+                variant={item.type === 'expense' ? 'warning' : 'success'}
+              />
 
-            <StatusBadge
-              label={item.active ? 'Ativa' : 'Inativa'}
-              variant={item.active ? 'success' : 'neutral'}
-            />
+              <StatusBadge
+                label={item.active ? 'Ativa' : 'Inativa'}
+                variant={item.active ? 'success' : 'neutral'}
+              />
+            </View>
           </View>
 
-          <Button
-            variant="icon"
-            appearance="secondary"
-            icon="create-outline"
-            accessibilityLabel={`Editar ${item.name}`}
-            onPress={() => {
-              setEditingCategory(item);
-              setShowForm(true);
-            }}
-          />
+          {/* Ações na extremidade direita */}
+          <View style={styles.categoryActions}>
+            <Button
+              variant="icon"
+              appearance="secondary"
+              icon="create-outline"
+              iconSize={16}
+              accessibilityLabel={`Editar ${item.name}`}
+              onPress={() => {
+                setEditingCategory(item);
+                setShowForm(true);
+              }}
+            />
 
-          <Button
-            variant="icon"
-            appearance="secondary"
-            icon={item.active ? 'eye-off-outline' : 'refresh-outline'}
-            accessibilityLabel={
-              item.active
-                ? `Desativar ${item.name}`
-                : `Reativar ${item.name}`
-            }
-            onPress={() => handleToggleCategory(item)}
-          />
+            <Button
+              variant="icon"
+              appearance="secondary"
+              icon={item.active ? 'eye-off-outline' : 'refresh-outline'}
+              iconSize={14}
+              accessibilityLabel={
+                item.active
+                  ? `Desativar ${item.name}`
+                  : `Reativar ${item.name}`
+              }
+              onPress={() => handleToggleCategory(item)}
+            />
+          </View>
         </View>
       </Card>
     );
@@ -341,27 +357,53 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   categoryCard: {
-    padding: 14,
+    padding: 12,
   },
+
   categoryContent: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
+
   categoryIcon: {
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
+
+  categoryIconText: {
+    fontSize: 25,
+    fontFamily: resolveFontFamily('Outfit', 600),
+  },
+
   categoryInfo: {
     flex: 1,
-    gap: 5,
+    minWidth: 0,
+    justifyContent: 'center',
+    gap: 7,
   },
+
   categoryName: {
     fontFamily: resolveFontFamily('Commissioner', 600),
-    fontSize: 14,
+    fontSize: 15,
+    lineHeight: 20,
+  },
+
+  categoryBadges: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+
+  categoryActions: {
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
   },
   centerContent: {
     flex: 1,

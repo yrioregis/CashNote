@@ -71,10 +71,7 @@ export default function ExpensesScreen() {
           <Text
             style={[
               styles.title,
-              {
-                color: theme.colors['on-background'],
-                fontFamily: resolveFontFamily('Outfit', 600),
-              },
+              { color: theme.colors['on-background'] },
             ]}
           >
             Despesas
@@ -255,6 +252,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
+    marginBottom: 24,
   },
   headerText: {
     flex: 1,
@@ -262,10 +260,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   title: {
+    fontFamily: resolveFontFamily('Outfit', 700),
     fontSize: 26,
     lineHeight: 34,
   },
   subtitle: {
+    fontFamily: resolveFontFamily('Commissioner', 400),
     fontSize: 13,
     lineHeight: 19,
   },
